@@ -1594,11 +1594,7 @@
     function addModalToPlan() {
       if (!activeModalMealId) return;
       const meal = mealsData.find(m => m.id === activeModalMealId);
-      if (typeof showToast === 'function') {
-        showToast(`"${meal.name}" added to Dashboard daily menu.`);
-      } else {
-        alert(`Success! "${meal.name}" added to your custom daily menu in the NutriFlow Dashboard.`);
-      }
+      showSuccessToast('Meal Added', `"${meal.name}" has been added to your Dashboard menu.`);
       closeModalDirect();
     }
 

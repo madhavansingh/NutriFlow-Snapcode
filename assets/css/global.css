@@ -376,7 +376,7 @@
 
 .empty-state p {
   font-size: 1.25rem;
-  color: rgba(255, 255, 255, 0.45);
+  color: rgba(255, 255, 255, 0.78);
   max-width: 240px;
   line-height: 1.5;
 }
@@ -468,4 +468,120 @@
 .notif-backdrop.active {
   opacity: 1;
   visibility: visible;
+}
+
+/* ============================================================
+   PREMIUM POLISH & GLOBAL SWEEPS
+   ============================================================ */
+
+/* 1. PREMIUM CARD ELEVATION AND TRANSITIONS */
+.wcard, .opt-card, .prod-card, .nc, .mc, .recc, .hc, .col-card, .pref-card, .target-card, .meal-card, .m-card {
+  transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1), 
+              border-color 300ms cubic-bezier(0.16, 1, 0.3, 1), 
+              box-shadow 300ms cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.wcard:hover, 
+.opt-card:not(.selected):hover, 
+.prod-card:hover, 
+.nc:hover, 
+.mc:hover, 
+.recc:hover, 
+.hc:hover, 
+.col-card:hover, 
+.pref-card:not(.selected):hover, 
+.target-card:hover, 
+.meal-card:hover, 
+.m-card:hover {
+  transform: translateY(-4px) !important;
+  border-color: rgba(16, 185, 129, 0.35) !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), 0 0 24px rgba(16, 185, 129, 0.08) !important;
+}
+
+/* 2. UNIFIED GLOW EFFECT ON SELECTED STATES */
+.opt-card.selected, .pref-card.selected {
+  box-shadow: 0 0 20px rgba(16, 185, 129, 0.22) !important;
+}
+
+/* 3. APPLE-STYLE INPUT FOCUS GLOWS */
+.name-input:focus, .cmd-input:focus, .input-field:focus, input[type="text"]:focus, select:focus, textarea:focus {
+  border-color: #10B981 !important;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25) !important;
+}
+
+/* 4. MOBILE NAVIGATION DROPDOWN RESPONSIVENESS */
+@media (max-width: 900px) {
+  .dh .dnav {
+    display: none !important;
+  }
+  
+  .dh .dnav.mobile-active {
+    display: flex !important;
+    flex-direction: column !important;
+    position: absolute !important;
+    top: 100% !important;
+    left: 0 !important;
+    width: 100% !important;
+    background: rgba(19, 21, 23, 0.98) !important;
+    backdrop-filter: blur(24px) !important;
+    -webkit-backdrop-filter: blur(24px) !important;
+    padding: 24px !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+    gap: 16px !important;
+    z-index: 9999 !important;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6) !important;
+  }
+
+  .dh .dnav.mobile-active a {
+    font-size: 1.5rem !important;
+    padding: 10px 18px !important;
+    width: 100% !important;
+    text-align: left !important;
+    border-radius: 8px !important;
+  }
+  
+  .dh .ham {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    width: 38px !important;
+    height: 38px !important;
+    padding: 8px !important;
+    cursor: pointer !important;
+    z-index: 10000 !important;
+    background: rgba(255, 255, 255, 0.04) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 50% !important;
+    outline: none !important;
+    transition: all 250ms ease !important;
+  }
+
+  .dh .ham:hover {
+    background: rgba(16, 185, 129, 0.1) !important;
+    border-color: rgba(16, 185, 129, 0.3) !important;
+  }
+  
+  .dh .ham span {
+    display: block !important;
+    width: 18px !important;
+    height: 2px !important;
+    background: #fff !important;
+    border-radius: 2px !important;
+    margin-inline: auto !important;
+    transition: transform 0.25s ease, opacity 0.25s ease !important;
+  }
+  
+  /* Animate hamburger to X button */
+  .dh .ham.active span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg) !important;
+  }
+  
+  .dh .ham.active span:nth-child(2) {
+    opacity: 0 !important;
+  }
+  
+  .dh .ham.active span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg) !important;
+  }
 }

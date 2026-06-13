@@ -1631,13 +1631,21 @@
         setTimeout(() => {
           card.remove();
           renderSavedMeals();
-          if (typeof showToast === 'function') showToast("Removed meal from favorites.");
+          if (typeof showSuccessToast === 'function') {
+            showSuccessToast('Favorites Updated', 'Meal removed from favorites.');
+          } else if (typeof showToast === 'function') {
+            showToast("Removed meal from favorites.");
+          }
         }, 300);
       }
     }
 
     function addMealToPlan(id) {
-      if (typeof showToast === 'function') showToast("Meal added to your dashboard plan! Check Overview.");
+      if (typeof showSuccessToast === 'function') {
+        showSuccessToast('Meal Added', 'Meal added to your dashboard plan! Check Overview.');
+      } else if (typeof showToast === 'function') {
+        showToast("Meal added to your dashboard plan! Check Overview.");
+      }
     }
   </script>
 

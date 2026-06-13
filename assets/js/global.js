@@ -209,7 +209,88 @@ function injectGlobalDOM() {
       li.appendChild(bellBtn);
       target.appendChild(li);
     }
+
+    // Dynamic Hamburger Menu Injector for Mobile
+    let ham = headerWrap.querySelector(".ham");
+    if (!ham) {
+      ham = document.createElement("button");
+      ham.className = "ham";
+      ham.setAttribute("aria-label", "Toggle navigation");
+      ham.innerHTML = "<span></span><span></span><span></span>";
+      if (dur) {
+        dur.appendChild(ham);
+      } else {
+        headerWrap.appendChild(ham);
+      }
+    } else {
+      // Clear page-specific inline click logic to prevent double bindings
+      ham.removeAttribute("onclick");
+    }
+
+    // Click handler for mobile navigation
+    ham.onclick = (e) => {
+      e.stopPropagation();
+      const activeNav = headerWrap.querySelector(".dnav");
+      if (activeNav) {
+        activeNav.classList.toggle("mobile-active");
+        ham.classList.toggle("active");
+      }
+    };
+
+    // Close menu when clicking outside or clicking any nav link
+    document.addEventListener("click", (e) => {
+      const activeNav = headerWrap.querySelector(".dnav");
+      if (activeNav && activeNav.classList.contains("mobile-active")) {
+        if (!activeNav.contains(e.target) && !ham.contains(e.target)) {
+          activeNav.classList.remove("mobile-active");
+          ham.classList.remove("active");
+        }
+      }
+    });
   }
+}
+
+// PREMIUM SUCCESS DELIGHT TOASTER
+function showSuccessToast(title, body) {
+  const toaster = document.getElementById("liveToaster");
+  if (!toaster) return;
+
+  const toast = document.createElement("div");
+  toast.className = "live-toast active";
+  toast.style.borderColor = "rgba(16, 185, 129, 0.4)";
+  toast.style.background = "rgba(10, 25, 18, 0.95)";
+  toast.style.transform = "translateX(0)";
+  toast.style.opacity = "1";
+  toast.innerHTML = `
+    <div style="width: 20px; height: 20px; border-radius: 50%; background: #10B981; display: flex; align-items: center; justify-content: center; color: #000; font-size: 1.1rem; font-weight: bold; flex-shrink: 0;">✓</div>
+    <div class="live-toast-content">
+      <strong>${title}</strong>
+      <div style="font-size:1.15rem; color:rgba(255,255,255,0.7); margin-top:2px;">${body}</div>
+    </div>
+    <button class="live-toast-close" onclick="this.parentElement.remove()">✕</button>
+  `;
+
+  toaster.appendChild(toast);
+
+  if (window.gsap) {
+    gsap.fromTo(toast, 
+      { x: -50, opacity: 0 },
+      { x: 0, opacity: 1, duration: 0.4, ease: "back.out(1.2)" }
+    );
+  }
+
+  setTimeout(() => {
+    if (window.gsap) {
+      gsap.to(toast, {
+        x: -50,
+        opacity: 0,
+        duration: 0.4,
+        onComplete: () => toast.remove()
+      });
+    } else {
+      toast.remove();
+    }
+  }, 5000);
 }
 
 // TRANSITIONS LAYER

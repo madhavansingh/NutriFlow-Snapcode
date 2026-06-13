@@ -1778,11 +1778,7 @@
     function addToCartModal() {
       if (!activeModalProductId) return;
       const prod = productData.find(p => p.id === activeModalProductId);
-      if (typeof showToast === 'function') {
-        showToast(`"${prod.name}" added to Dashboard recommendations.`);
-      } else {
-        alert(`Success! "${prod.name}" has been added to your personalized recommendations list on the NutriFlow Dashboard.`);
-      }
+      showSuccessToast('Product Recommended', `"${prod.name}" has been added to Dashboard recommendations.`);
       closeModalDirect();
     }
 

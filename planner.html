@@ -1751,7 +1751,7 @@
         <span class="mp-pill c">C ${alt.c}g</span>
         <span class="mp-pill f">F ${alt.f}g</span>
       `;
-      alert(`Swapped ${type === 'bf' ? 'Breakfast' : type === 'lu' ? 'Lunch' : type === 'di' ? 'Dinner' : 'Snack'} to healthy alternative choice!`);
+      showSuccessToast('Plan Updated', `Swapped ${type === 'bf' ? 'Breakfast' : type === 'lu' ? 'Lunch' : type === 'di' ? 'Dinner' : 'Snack'} to alternative choice.`);
     }
 
     function generatePlan() {
