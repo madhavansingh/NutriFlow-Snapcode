@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>NutriFlow - AI-Powered Nutrition & Healthy Meal Discovery</title>
+  <meta name="title" content="NutriFlow - AI-Powered Nutrition & Healthy Meal Discovery">
+  <meta name="description" content="Discover healthy meals, track your macros, and get personalized science-backed nutrition plans to support your fitness and weight-loss goals.">
+
+  <link rel="shortcut icon" href="./favicon.svg" type="image/svg+xml">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&family=Forum&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./assets/css/style.css">
+
+  <link rel="preload" as="image" href="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=1880&q=80">
+  <link rel="preload" as="image" href="https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=1880&q=80">
+  <link rel="preload" as="image" href="https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=1880&q=80">
+
+  <style>
+    /* 🎨 MODERN WELLNESS THEME OVERRIDES & ANIMATIONS */
+    :root {
+      --primary-saffron: #10B981; /* Premium Emerald Health Green */
+      --primary-green: #84CC16; /* Lime Wellness Accent */
+      --warm-bg: #f4fbf7;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    /* Animation Classes */
+    .fade-in-up {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+    }
+
+    .fade-in-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Menu Card Hover Effects */
+    .menu-card {
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      border-radius: 8px;
+    }
+
+    .menu-card:hover {
+      transform: translateY(-5px) scale(1.02);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+      background-color: #fff;
+    }
+
+    /* Button Accents */
+    .btn-primary {
+      background-color: var(--primary-saffron) !important;
+      border-color: var(--primary-saffron) !important;
+    }
+    
+    .btn-secondary {
+      background-color: #222 !important;
+    }
+
+    .btn-primary:hover {
+      background-color: #059669 !important;
+      border-color: #059669 !important;
+    }
+
+    /* Text Highlights */
+    .span.title-2 {
+      color: var(--primary-saffron) !important;
+      font-weight: bold;
+    }
+
+    /* Filter Active State override */
+    .filter-buttons .btn.btn-secondary {
+      border-color: var(--primary-saffron) !important;
+      color: #fff !important;
+    }
+
+    /* AI Coach card custom grid col span override */
+    #menu .grid-list > li.col-span-full {
+      grid-column: 1 / -1;
+    }
+
+    /* Micro-UX: keyboard focus ring */
+    :focus-visible {
+      outline: 2px solid var(--primary-saffron);
+      outline-offset: 3px;
+    }
+
+    /* Micro-UX: input focus glow */
+    .input-field:focus {
+      border-color: var(--primary-saffron) !important;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14) !important;
+      transition: box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    /* Micro-UX: coloured macro pills inside meal cards */
+    .macro-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-block-start: 10px;
+    }
+    .macro-pill {
+      display: inline-block;
+      font-size: 1.1rem;
+      font-weight: 700;
+      font-family: var(--fontFamily-dm_sans);
+      color: #111;
+      padding: 2px 9px;
+      border-radius: 20px;
+      letter-spacing: 0.3px;
+    }
+    .macro-pill.protein { background-color: #93C5FD; }
+    .macro-pill.carb    { background-color: #FCD34D; }
+    .macro-pill.fat     { background-color: #FCA5A5; }
+
+    /* Micro-UX: pulsing glow on AI coach live badge */
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16,185,129,0.5); }
+      50%       { box-shadow: 0 0 0 7px rgba(16,185,129,0); }
+    }
+    .badge-live { animation: pulse-glow 2.2s ease-in-out infinite; }
+
+    /* Micro-UX: service card outcome description */
+    .service-card .card-desc {
+      color: var(--quick-silver);
+      font-size: var(--fontSize-label-1);
+      line-height: 1.55;
+      margin-block: 8px 2px;
+    }
+  </style>
+
+</head>
+
+<body id="top">
+
+  <div class="preload" data-preaload>
+    <div class="circle"></div>
+    <p class="text">NutriFlow</p>
+  </div>
+
+
+  <div class="topbar">
+    <div class="container">
+
+      <address class="topbar-item">
+        <div class="icon">
+          <ion-icon name="location-outline" aria-hidden="true"></ion-icon>
+        </div>
+
+        <span class="span">
+          Scientific Meal Discovery & AI Coaching Portal
+        </span>
+      </address>
+
+      <div class="separator"></div>
+
+      <div class="topbar-item item-2">
+        <div class="icon">
+          <ion-icon name="time-outline" aria-hidden="true"></ion-icon>
+        </div>
+
+        <span class="span">Daily Support : 9.00 am to 9.00 pm</span>
+      </div>
+
+      <a href="tel:+919876543210" class="topbar-item link">
+        <div class="icon">
+          <ion-icon name="call-outline" aria-hidden="true"></ion-icon>
+        </div>
+
+        <span class="span">+91 987 654 3210</span>
+      </a>
+
+      <div class="separator"></div>
+
+      <a href="mailto:support@nutriflow.com" class="topbar-item link">
+        <div class="icon">
+          <ion-icon name="mail-outline" aria-hidden="true"></ion-icon>
+        </div>
+
+        <span class="span">support@nutriflow.com</span>
+      </a>
+
+    </div>
+  </div>
+
+
+  <header class="header" data-header>
+    <div class="container">
+
+      <a href="#" class="logo">
+        <img src="./assets/images/logo.svg" width="160" height="50" alt="NutriFlow - Home">
+      </a>
+
+      <nav class="navbar" data-navbar>
+
+        <button class="close-btn" aria-label="close menu" data-nav-toggler>
+          <ion-icon name="close-outline" aria-hidden="true"></ion-icon>
+        </button>
+
+        <a href="#" class="logo">
+          <img src="./assets/images/logo.svg" width="160" height="50" alt="NutriFlow - Home">
+        </a>
+
+        <ul class="navbar-list">
+
+          <li class="navbar-item">
+            <a href="#home" class="navbar-link hover-underline active">
+              <div class="separator"></div>
+              <span class="span">Home</span>
+            </a>
+          </li>
+
+          <li class="navbar-item">
+            <a href="#menu" class="navbar-link hover-underline">
+              <div class="separator"></div>
+              <span class="span">Healthy Menu</span>
+            </a>
+          </li>
+
+          <li class="navbar-item">
+            <a href="#about" class="navbar-link hover-underline">
+              <div class="separator"></div>
+              <span class="span">Our Mission</span>
+            </a>
+          </li>
+
+          <li class="navbar-item">
+            <a href="#about" class="navbar-link hover-underline">
+              <div class="separator"></div>
+              <span class="span">Nutritionists</span>
+            </a>
+          </li>
+
+          <li class="navbar-item">
+            <a href="#reservation" class="navbar-link hover-underline">
+              <div class="separator"></div>
+              <span class="span">Contact</span>
+            </a>
+          </li>
+
+        </ul>
+
+        <div class="text-center">
+          <p class="headline-1 navbar-title">Active Support</p>
+
+          <address class="body-4">
+            Available Online Globally <br>
+            Certified Coaching & Dietitians
+          </address>
+
+          <p class="body-4 navbar-text">Chat Hours: 9.00 am - 9.00pm</p>
+
+          <a href="mailto:coaching@nutriflow.com" class="body-4 sidebar-link">coaching@nutriflow.com</a>
+
+          <div class="separator"></div>
+
+          <p class="contact-label">Consultation Request</p>
+
+          <a href="tel:+919876543210" class="body-1 contact-number hover-underline">
+            +91-987-654-3210
+          </a>
+        </div>
+
+      </nav>
+
+      <a href="#reservation" class="btn btn-secondary">
+        <span class="text text-1">Get Plan</span>
+        <span class="text text-2" aria-hidden="true">Get Plan</span>
+      </a>
+
+      <button class="nav-open-btn" aria-label="open menu" data-nav-toggler>
+        <span class="line line-1"></span>
+        <span class="line line-2"></span>
+        <span class="line line-3"></span>
+      </button>
+
+      <div class="overlay" data-nav-toggler data-overlay></div>
+
+    </div>
+  </header>
+
+
+
+  <main>
+    <article>
+
+      <section class="hero text-center" aria-label="home" id="home">
+
+        <ul class="hero-slider" data-hero-slider>
+
+          <li class="slider-item active" data-hero-slider-item>
+
+            <div class="slider-bg">
+              <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=1880&q=80" width="1880" height="950" alt="Healthy Salmon Salad" class="img-cover">
+            </div>
+
+            <p class="label-2 section-subtitle slider-reveal">Personalized Nutrition</p>
+
+            <h1 class="display-1 hero-title slider-reveal">
+              Eat With Purpose. <br>
+              Live With Energy.
+            </h1>
+
+            <p class="body-2 hero-text slider-reveal">
+              Tell us about your lifestyle and goals — we build a daily meal plan around your body, schedule, and food preferences.
+            </p>
+
+            <a href="#reservation" class="btn btn-primary slider-reveal">
+              <span class="text text-1">Build My Free Plan</span>
+              <span class="text text-2" aria-hidden="true">Build My Free Plan</span>
+            </a>
+
+          </li>
+
+          <li class="slider-item" data-hero-slider-item>
+
+            <div class="slider-bg">
+              <img src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=1880&q=80" width="1880" height="950" alt="Vibrant Greens Salad" class="img-cover">
+            </div>
+
+            <p class="label-2 section-subtitle slider-reveal">Healthy Meal Discovery</p>
+
+            <h1 class="display-1 hero-title slider-reveal">
+              Find Meals That <br>
+              Fit Your Real Life
+            </h1>
+
+            <p class="body-2 hero-text slider-reveal">
+              Browse nutrient-dense meals filtered by your goal, dietary preference, and daily calorie target.
+            </p>
+
+            <a href="#menu" class="btn btn-primary slider-reveal">
+              <span class="text text-1">Browse Healthy Meals</span>
+              <span class="text text-2" aria-hidden="true">Browse Healthy Meals</span>
+            </a>
+
+          </li>
+
+          <li class="slider-item" data-hero-slider-item>
+
+            <div class="slider-bg">
+              <img src="https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=1880&q=80" width="1880" height="950" alt="Fresh Fruits and Supplements" class="img-cover">
+            </div>
+
+            <p class="label-2 section-subtitle slider-reveal">Progress & Wellness Tracking</p>
+
+            <h1 class="display-1 hero-title slider-reveal">
+              Know Exactly What <br>
+              Your Body Needs
+            </h1>
+
+            <p class="body-2 hero-text slider-reveal">
+              Log meals in seconds, track your daily macros, and receive weekly insights — without obsessing over every number.
+            </p>
+
+            <a href="#reservation" class="btn btn-primary slider-reveal">
+              <span class="text text-1">Start Tracking Free</span>
+              <span class="text text-2" aria-hidden="true">Start Tracking Free</span>
+            </a>
+
+          </li>
+
+        </ul>
+
+        <button class="slider-btn prev" aria-label="slide to previous" data-prev-btn>
+          <ion-icon name="chevron-back"></ion-icon>
+        </button>
+
+        <button class="slider-btn next" aria-label="slide to next" data-next-btn>
+          <ion-icon name="chevron-forward"></ion-icon>
+        </button>
+
+        <a href="#reservation" class="hero-btn has-after">
+          <img src="./assets/images/hero-icon.png" width="48" height="48" alt="calculator icon">
+          <span class="label-2 text-center span">Get My Plan</span>
+        </a>
+
+      </section>
+
+
+      <section class="section service bg-black-10 text-center fade-in-up" aria-label="service">
+        <div class="container">
+
+          <p class="section-subtitle label-2">What We Do For You</p>
+
+          <h2 class="headline-1 section-title">Three Paths to Better Health</h2>
+
+          <p class="section-text">
+            Whether you want to discover the right meals, follow a structured weekly plan, or upgrade your nutrition essentials — NutriFlow brings it all together in one place.
+          </p>
+
+          <ul class="grid-list">
+
+            <li>
+              <div class="service-card">
+
+                <a href="#menu" class="has-before hover:shine">
+                  <figure class="card-banner img-holder" style="--width: 285; --height: 336;">
+                    <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=285&h=336&q=80" width="285" height="336" loading="lazy" alt="Healthy Meal Discovery"
+                      class="img-cover">
+                  </figure>
+                </a>
+
+                <div class="card-content">
+
+                  <h3 class="title-4 card-title">
+                    <a href="#menu">Healthy Meal Discovery</a>
+                  </h3>
+
+                  <p class="card-desc">Find meals that match your calorie target, taste preferences, and fitness goal — refreshed every week.</p>
+
+                  <a href="#menu" class="btn-text hover-underline label-2">Browse Meals</a>
+
+                </div>
+
+              </div>
+            </li>
+
+            <li>
+              <div class="service-card">
+
+                <a href="#reservation" class="has-before hover:shine">
+                  <figure class="card-banner img-holder" style="--width: 285; --height: 336;">
+                    <img src="https://images.unsplash.com/photo-1494390248081-4e521a5940db?auto=format&fit=crop&w=285&h=336&q=80" width="285" height="336" loading="lazy" alt="Personalized Diet Plans"
+                      class="img-cover">
+                  </figure>
+                </a>
+
+                <div class="card-content">
+
+                  <h3 class="title-4 card-title">
+                    <a href="#reservation">Personalized Diet Plans</a>
+                  </h3>
+
+                  <p class="card-desc">Receive a weekly meal schedule built around your body type, activity level, and health goal.</p>
+
+                  <a href="#reservation" class="btn-text hover-underline label-2">Get My Plan</a>
+
+                </div>
+
+              </div>
+            </li>
+
+            <li>
+              <div class="service-card">
+
+                <a href="#menu" class="has-before hover:shine">
+                  <figure class="card-banner img-holder" style="--width: 285; --height: 336;">
+                    <img src="https://images.unsplash.com/photo-1579758629938-03607ccdbaba?auto=format&fit=crop&w=285&h=336&q=80" width="285" height="336" loading="lazy" alt="Nutrition Products"
+                      class="img-cover">
+                  </figure>
+                </a>
+
+                <div class="card-content">
+
+                  <h3 class="title-4 card-title">
+                    <a href="#menu">Nutrition Products</a>
+                  </h3>
+
+                  <p class="card-desc">Clean, certified supplements — protein powders, multivitamins, and wellness essentials, sourced with full transparency.</p>
+
+                  <a href="#menu" class="btn-text hover-underline label-2">Explore Products</a>
+
+                </div>
+
+              </div>
+            </li>
+
+          </ul>
+
+          <img src="./assets/images/shape-1.png" width="246" height="412" loading="lazy" alt="shape"
+            class="shape shape-1 move-anim">
+          <img src="./assets/images/shape-2.png" width="343" height="345" loading="lazy" alt="shape"
+            class="shape shape-2 move-anim">
+
+        </div>
+      </section>
+
+
+      <section class="section about text-center fade-in-up" aria-labelledby="about-label" id="about">
+        <div class="container">
+
+          <div class="about-content">
+
+            <p class="label-2 section-subtitle" id="about-label">Our Mission</p>
+
+            <h2 class="headline-1 section-title">Nutrition That Works Around You</h2>
+
+            <p class="section-text">
+              Most diets fail because they are designed for an average person — not for you. NutriFlow starts with your daily routine, eating habits, and personal goals, then builds a nutrition plan that fits naturally into your life. No rigid rules. No unsustainable restrictions. Just clear, consistent progress you can actually maintain.
+            </p>
+
+            <div class="contact-label">Speak With a Nutritionist</div>
+
+            <a href="tel:+919876543210" class="body-1 contact-number hover-underline">+91 987 654 3210</a>
+
+            <a href="#reservation" class="btn btn-primary">
+              <span class="text text-1">Start Your Journey</span>
+              <span class="text text-2" aria-hidden="true">Start Your Journey</span>
+            </a>
+
+          </div>
+
+          <figure class="about-banner">
+
+            <img src="https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=570&h=570&q=80" width="570" height="570" loading="lazy" alt="Healthy Lifestyle stretching"
+              class="w-100" data-parallax-item data-parallax-speed="1">
+
+            <div class="abs-img abs-img-1 has-before" data-parallax-item data-parallax-speed="1.75">
+              <img src="https://images.unsplash.com/photo-1511690656952-34342bb7c2f2?auto=format&fit=crop&w=285&h=285&q=80" width="285" height="285" loading="lazy" alt="Salad mealbox"
+                class="w-100">
+            </div>
+
+            <div class="abs-img abs-img-2 has-before">
+              <img src="./assets/images/badge-2.svg" width="133" height="134" loading="lazy" alt="100% Science Backed Seal">
+            </div>
+
+          </figure>
+
+          <img src="./assets/images/shape-3.png" width="197" height="194" loading="lazy" alt="" class="shape">
+
+        </div>
+      </section>
+
+
+      <section class="special-dish text-center fade-in-up" aria-labelledby="dish-label">
+
+        <div class="special-dish-banner">
+          <img src="https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&w=940&h=900&q=80" width="940" height="900" loading="lazy" alt="Gourmet Grilled Salmon"
+            class="img-cover">
+        </div>
+
+        <div class="special-dish-content bg-black-10">
+          <div class="container">
+
+            <img src="./assets/images/badge-1.svg" width="28" height="41" loading="lazy" alt="badge" class="abs-img">
+
+            <p class="section-subtitle label-2">This Week's Featured Meal</p>
+
+            <h2 class="headline-1 section-title">Grilled Salmon Quinoa Bowl</h2>
+
+            <p class="section-text">
+              Wild-caught Atlantic salmon over organic quinoa, baby arugula, Hass avocado, and cherry tomatoes — dressed with cold-pressed olive oil and fresh lemon. Rich in omega-3 fatty acids, complete proteins, and slow-digesting carbohydrates. Ideal for muscle recovery and sustained afternoon energy.
+            </p>
+
+            <div class="wrapper" style="font-family: var(--fontFamily-dm_sans); text-transform: uppercase; letter-spacing: 1.5px; font-size: 1.4rem;">
+              <span class="span body-1" style="font-size: 2.2rem; color: var(--primary-saffron) !important; font-weight: bold;">520 kcal</span>
+              <span style="color: var(--white-alpha-20);">•</span>
+              <span style="color: var(--quick-silver);">Protein <strong style="color: var(--white);">42g</strong></span>
+              <span style="color: var(--white-alpha-20);">•</span>
+              <span style="color: var(--quick-silver);">Carbs <strong style="color: var(--white);">35g</strong></span>
+              <span style="color: var(--white-alpha-20);">•</span>
+              <span style="color: var(--quick-silver);">Fats <strong style="color: var(--white);">18g</strong></span>
+            </div>
+
+            <a href="#reservation" class="btn btn-primary">
+              <span class="text text-1">Add to My Plan</span>
+              <span class="text text-2" aria-hidden="true">Add to My Plan</span>
+            </a>
+
+          </div>
+        </div>
+
+        <img src="./assets/images/shape-4.png" width="179" height="359" loading="lazy" alt="" class="shape shape-1">
+        <img src="./assets/images/shape-9.png" width="351" height="462" loading="lazy" alt="" class="shape shape-2">
+
+      </section>
+
+
+      <section class="section menu fade-in-up" aria-label="menu-label" id="menu">
+        <div class="container">
+
+          <p class="section-subtitle text-center label-2">Meals Built Around Your Goal</p>
+
+          <h2 class="headline-1 section-title text-center">What Would You Like to Achieve?</h2>
+
+          <!-- Goal Selector Tabs with optimized padding to prevent wrapping issues on smaller screens -->
+          <div class="filter-buttons" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-block-end: 40px; margin-inline: auto; max-width: 800px;">
+            <button class="btn btn-secondary" data-filter="all" style="padding: 8px 20px; font-size: 1.1rem; letter-spacing: 2px;">
+              <span class="text">All Goals</span>
+            </button>
+            <button class="btn btn-primary" data-filter="protein" style="padding: 8px 20px; font-size: 1.1rem; letter-spacing: 2px;">
+              <span class="text">High Protein</span>
+            </button>
+            <button class="btn btn-primary" data-filter="weight" style="padding: 8px 20px; font-size: 1.1rem; letter-spacing: 2px;">
+              <span class="text">Weight Loss</span>
+            </button>
+            <button class="btn btn-primary" data-filter="vegan" style="padding: 8px 20px; font-size: 1.1rem; letter-spacing: 2px;">
+              <span class="text">Vegan</span>
+            </button>
+            <button class="btn btn-primary" data-filter="carb" style="padding: 8px 20px; font-size: 1.1rem; letter-spacing: 2px;">
+              <span class="text">Low Carb</span>
+            </button>
+            <button class="btn btn-primary" data-filter="balanced" style="padding: 8px 20px; font-size: 1.1rem; letter-spacing: 2px;">
+              <span class="text">Balanced</span>
+            </button>
+          </div>
+
+          <ul class="grid-list">
+
+            <li data-category="protein">
+              <div class="menu-card hover:card">
+
+                <figure class="card-banner img-holder" style="--width: 100; --height: 100; border-radius: 50%; overflow: hidden;">
+                  <img src="https://images.unsplash.com/photo-1606787366850-de6330128bfc?auto=format&fit=crop&w=100&h=100&q=80" width="100" height="100" loading="lazy" alt="Tandoori Herb Chicken Salad"
+                    class="img-cover">
+                </figure>
+
+                <div>
+
+                  <div class="title-wrapper">
+                    <h3 class="title-3">
+                      <a href="#" class="card-title">Tandoori Salad</a>
+                    </h3>
+
+                    <span class="badge label-1" style="background-color: var(--primary-saffron); color: var(--eerie-black-1); font-weight: bold;">High Protein</span>
+
+                    <span class="span title-2">480 kcal</span>
+                  </div>
+
+                  <p class="card-text label-1">
+                    Grilled herb chicken breast served over baby spinach, cucumbers, and lemon dressing.
+                  </p>
+                  <div class="macro-row">
+                    <span class="macro-pill protein">P 45g</span>
+                    <span class="macro-pill carb">C 12g</span>
+                    <span class="macro-pill fat">F 10g</span>
+                  </div>
+
+                </div>
+
+              </div>
+            </li>
+
+            <li data-category="weight">
+              <div class="menu-card hover:card">
+
+                <figure class="card-banner img-holder" style="--width: 100; --height: 100; border-radius: 50%; overflow: hidden;">
+                  <img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=100&h=100&q=80" width="100" height="100" loading="lazy" alt="Mediterranean Chickpea Salad"
+                    class="img-cover">
+                </figure>
+
+                <div>
+
+                  <div class="title-wrapper">
+                    <h3 class="title-3">
+                      <a href="#" class="card-title">Rajma Bowl</a>
+                    </h3>
+
+                    <span class="badge label-1" style="background-color: var(--primary-saffron); color: var(--eerie-black-1); font-weight: bold;">Weight Loss</span>
+
+                    <span class="span title-2">320 kcal</span>
+                  </div>
+
+                  <p class="card-text label-1">
+                    Sprouted mung beans and red kidney beans tossed with coriander and fresh lime.
+                  </p>
+                  <div class="macro-row">
+                    <span class="macro-pill protein">P 16g</span>
+                    <span class="macro-pill carb">C 44g</span>
+                    <span class="macro-pill fat">F 4g</span>
+                  </div>
+
+                </div>
+
+              </div>
+            </li>
+
+            <li data-category="vegan">
+              <div class="menu-card hover:card">
+
+                <figure class="card-banner img-holder" style="--width: 100; --height: 100; border-radius: 50%; overflow: hidden;">
+                  <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=100&h=100&q=80" width="100" height="100" loading="lazy" alt="Avocado Tofu Grain Bowl"
+                    class="img-cover">
+                </figure>
+
+                <div>
+
+                  <div class="title-wrapper">
+                    <h3 class="title-3">
+                      <a href="#" class="card-title">Tofu Bowl</a>
+                    </h3>
+
+                    <span class="badge label-1" style="background-color: var(--primary-saffron); color: var(--eerie-black-1); font-weight: bold;">Vegan</span>
+
+                    <span class="span title-2">410 kcal</span>
+                  </div>
+
+                  <p class="card-text label-1">
+                    Steamed brown rice and quinoa biryani with pan-seared organic tofu and avocado.
+                  </p>
+                  <div class="macro-row">
+                    <span class="macro-pill protein">P 18g</span>
+                    <span class="macro-pill carb">C 45g</span>
+                    <span class="macro-pill fat">F 15g</span>
+                  </div>
+
+                </div>
+
+              </div>
+            </li>
+
+            <li data-category="carb">
+              <div class="menu-card hover:card">
+
+                <figure class="card-banner img-holder" style="--width: 100; --height: 100; border-radius: 50%; overflow: hidden;">
+                  <img src="https://images.unsplash.com/photo-1551183053-bf91a1d81141?auto=format&fit=crop&w=100&h=100&q=80" width="100" height="100" loading="lazy" alt="Zucchini Noodle Basil Pesto"
+                    class="img-cover">
+                </figure>
+
+                <div>
+
+                  <div class="title-wrapper">
+                    <h3 class="title-3">
+                      <a href="#" class="card-title">Paneer Tikka</a>
+                    </h3>
+
+                    <span class="badge label-1" style="background-color: var(--primary-saffron); color: var(--eerie-black-1); font-weight: bold;">Low Carb</span>
+
+                    <span class="span title-2">390 kcal</span>
+                  </div>
+
+                  <p class="card-text label-1">
+                    Char-grilled low-fat paneer cubes tossed in fresh basil-walnut pesto and spinach.
+                  </p>
+                  <div class="macro-row">
+                    <span class="macro-pill protein">P 24g</span>
+                    <span class="macro-pill carb">C 8g</span>
+                    <span class="macro-pill fat">F 22g</span>
+                  </div>
+
+                </div>
+
+              </div>
+            </li>
+
+            <li data-category="balanced">
+              <div class="menu-card hover:card">
+
+                <figure class="card-banner img-holder" style="--width: 100; --height: 100; border-radius: 50%; overflow: hidden;">
+                  <img src="https://images.unsplash.com/photo-1482049016688-2d3e1b311543?auto=format&fit=crop&w=100&h=100&q=80" width="100" height="100" loading="lazy" alt="Salmon Sweet Potato Mash"
+                    class="img-cover">
+                </figure>
+
+                <div>
+
+                  <div class="title-wrapper">
+                    <h3 class="title-3">
+                      <a href="#" class="card-title">Masala Salmon</a>
+                    </h3>
+
+                    <span class="badge label-1" style="background-color: var(--primary-saffron); color: var(--eerie-black-1); font-weight: bold;">Balanced</span>
+
+                    <span class="span title-2">540 kcal</span>
+                  </div>
+
+                  <p class="card-text label-1">
+                    Baked Atlantic salmon coated in mild spices, served with sweet potato mash and asparagus.
+                  </p>
+                  <div class="macro-row">
+                    <span class="macro-pill protein">P 38g</span>
+                    <span class="macro-pill carb">C 42g</span>
+                    <span class="macro-pill fat">F 18g</span>
+                  </div>
+
+                </div>
+
+              </div>
+            </li>
+
+            <li data-category="protein">
+              <div class="menu-card hover:card">
+
+                <figure class="card-banner img-holder" style="--width: 100; --height: 100; border-radius: 50%; overflow: hidden;">
+                  <img src="https://images.unsplash.com/photo-1517881917430-e70dfb3610aa?auto=format&fit=crop&w=100&h=100&q=80" width="100" height="100" loading="lazy" alt="Oatmeal Berry Protein Bowl"
+                    class="img-cover">
+                </figure>
+
+                <div>
+
+                  <div class="title-wrapper">
+                    <h3 class="title-3">
+                      <a href="#" class="card-title">Protein Oats</a>
+                    </h3>
+
+                    <span class="badge label-1" style="background-color: var(--primary-saffron); color: var(--eerie-black-1); font-weight: bold;">Fitness Meal</span>
+
+                    <span class="span title-2">380 kcal</span>
+                  </div>
+
+                  <p class="card-text label-1">
+                    Organic rolled oats cooked with vanilla whey protein, fresh blueberries, and chia seeds.
+                  </p>
+                  <div class="macro-row">
+                    <span class="macro-pill protein">P 25g</span>
+                    <span class="macro-pill carb">C 50g</span>
+                    <span class="macro-pill fat">F 6g</span>
+                  </div>
+
+                </div>
+
+              </div>
+            </li>
+
+            <!-- AI Coach Recommendation card sitting elegantly over the vertical grid border line -->
+            <li class="col-span-full" style="grid-column: 1 / -1; position: relative; z-index: 2; background-color: var(--eerie-black-2); border: 1px dashed var(--primary-saffron); border-radius: 12px; margin-block-start: 20px;">
+              <div class="menu-card" style="display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 25px; flex-wrap: wrap; text-align: left;">
+                <div style="display: flex; align-items: center; gap: 25px; flex: 1; min-width: 280px; flex-wrap: wrap;">
+                  <figure class="card-banner img-holder" style="--width: 80; --height: 80; flex-shrink: 0; border-radius: 50%; overflow: hidden; width: 80px; height: 80px;">
+                    <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=80&h=80&q=80" width="80" height="80" loading="lazy" alt="AI Coach avatar" class="img-cover">
+                  </figure>
+                  <div style="flex: 1;">
+                    <p class="label-2" style="color: var(--gold-crayola); text-transform: uppercase; letter-spacing: 2px; font-weight: bold; margin-bottom: 6px;">Today's Recommendation</p>
+                    <h3 class="title-3" style="color: var(--white); margin-bottom: 10px;">You are 12g below your daily protein target.</h3>
+                    <p class="card-text label-1" style="font-size: 1.4rem; line-height: 1.6; color: var(--quick-silver); margin-bottom: 14px;">
+                      Based on your logged meals today, your body needs more protein before 6 PM to stay on track with your muscle maintenance goal.
+                    </p>
+                    <div style="display: flex; flex-wrap: wrap; gap: 22px; align-items: flex-start;">
+                      <div>
+                        <p style="font-size: 1.1rem; text-transform: uppercase; letter-spacing: 1.5px; color: var(--gold-crayola); font-weight: bold; margin-bottom: 3px;">Suggested Meal</p>
+                        <p style="font-size: 1.5rem; color: var(--white); font-family: var(--fontFamily-forum);">Paneer Tikka Salad</p>
+                      </div>
+                      <div>
+                        <p style="font-size: 1.1rem; text-transform: uppercase; letter-spacing: 1.5px; color: var(--gold-crayola); font-weight: bold; margin-bottom: 3px;">Expected Protein Gain</p>
+                        <p style="font-size: 1.5rem; color: var(--primary-saffron); font-family: var(--fontFamily-forum);">+24g Protein</p>
+                      </div>
+                      <div>
+                        <p style="font-size: 1.1rem; text-transform: uppercase; letter-spacing: 1.5px; color: var(--gold-crayola); font-weight: bold; margin-bottom: 3px;">Full Macros</p>
+                        <p style="font-size: 1.4rem; color: var(--quick-silver); font-family: var(--fontFamily-dm_sans);">390 kcal &nbsp;&middot;&nbsp; P: 24g &nbsp;&middot;&nbsp; C: 8g &nbsp;&middot;&nbsp; F: 22g</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div style="flex-shrink: 0;">
+                  <span class="badge label-1 badge-live" style="background-color: var(--primary-saffron); color: #000; padding: 6px 14px; border-radius: 20px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px;">Live</span>
+                </div>
+              </div>
+            </li>
+
+          </ul>
+
+          <p class="menu-text text-center">
+            Not finding the right match? Our coaches are online from <span class="span">9:00 am</span> to <span class="span">6:00 pm</span> — request a custom meal recommendation.
+          </p>
+
+          <a href="#reservation" class="btn btn-primary">
+            <span class="text text-1">Get a Custom Meal Plan</span>
+            <span class="text text-2" aria-hidden="true">Get a Custom Meal Plan</span>
+          </a>
+
+          <img src="./assets/images/shape-5.png" width="921" height="1036" loading="lazy" alt="shape"
+            class="shape shape-2 move-anim">
+          <img src="./assets/images/shape-6.png" width="343" height="345" loading="lazy" alt="shape"
+            class="shape shape-3 move-anim">
+
+        </div>
+      </section>
+
+
+      <section class="section testi text-center has-bg-image fade-in-up"
+        style="background-image: url('./assets/images/testimonial-bg.jpg')" aria-label="testimonials">
+        <div class="container">
+
+          <div class="quote">”</div>
+
+          <p class="headline-2 testi-text">
+            "I had been eating inconsistently for years and couldn't understand why I wasn't making progress. Eight weeks on NutriFlow's personalised plan and I lost 9 kg, my afternoon energy crashes stopped completely, and I finally feel in control of what I eat."
+          </p>
+
+          <div class="wrapper">
+            <div class="separator"></div>
+            <div class="separator"></div>
+            <div class="separator"></div>
+          </div>
+
+          <div class="profile">
+            <img src="https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&w=100&h=100&q=80" width="100" height="100" loading="lazy" alt="Priya Sharma"
+              class="img">
+
+            <p class="label-2 profile-name">Priya Sharma &mdash; Software Engineer, Bangalore</p>
+          </div>
+
+        </div>
+      </section>
+
+
+      <section class="reservation fade-in-up" id="reservation">
+        <div class="container">
+
+          <div class="form reservation-form bg-black-10">
+
+            <form action="" class="form-left" onsubmit="event.preventDefault(); alert('Success! Your customized nutrition plan request has been received. Our AI Coach will email your macro report within 5 minutes.');">
+
+              <h2 class="headline-1 text-center">Your Nutrition Assessment</h2>
+
+              <p class="form-text text-center">
+                Answer five quick questions and we'll match you with a macro-aligned meal plan. Or speak directly with a coach at <a href="tel:+919876543210" class="link">+91 987 654 3210</a>.
+              </p>
+
+              <div class="input-wrapper">
+                <input type="text" name="name" placeholder="Full Name" autocomplete="name" required class="input-field">
+
+                <input type="tel" name="phone" placeholder="WhatsApp / Phone Number" autocomplete="tel" required class="input-field">
+              </div>
+
+              <div class="input-wrapper">
+
+                <div class="icon-wrapper">
+                  <ion-icon name="fitness-outline" aria-hidden="true"></ion-icon>
+
+                  <select name="goal" required class="input-field">
+                    <option value="" disabled selected>What is your primary goal?</option>
+                    <option value="weight-loss">Lose Weight & Reduce Body Fat</option>
+                    <option value="muscle-gain">Build Muscle & Improve Strength</option>
+                    <option value="healthy-living">Improve Overall Health & Daily Energy</option>
+                    <option value="athletic-performance">Enhance Athletic Performance</option>
+                  </select>
+
+                  <ion-icon name="chevron-down" aria-hidden="true"></ion-icon>
+                </div>
+
+                <div class="icon-wrapper">
+                  <ion-icon name="calendar-clear-outline" aria-hidden="true"></ion-icon>
+
+                  <input type="date" name="start-date" required class="input-field" placeholder="Target Start Date">
+
+                  <ion-icon name="chevron-down" aria-hidden="true"></ion-icon>
+                </div>
+
+                <div class="icon-wrapper">
+                  <ion-icon name="speedometer-outline" aria-hidden="true"></ion-icon>
+
+                  <select name="activity" required class="input-field">
+                    <option value="" disabled selected>How active are you each day?</option>
+                    <option value="sedentary">Mostly Sedentary (Desk job, little movement)</option>
+                    <option value="lightly-active">Lightly Active (Light exercise, 1–3×/week)</option>
+                    <option value="moderately-active">Moderately Active (Gym or sport, 3–5×/week)</option>
+                    <option value="very-active">Very Active (Intense training, 6–7×/week)</option>
+                  </select>
+
+                  <ion-icon name="chevron-down" aria-hidden="true"></ion-icon>
+                </div>
+
+              </div>
+
+              <textarea name="message" placeholder="Any food allergies, intolerances, or strong dislikes? (e.g. lactose, gluten, nuts). Also mention any medical conditions relevant to your diet." autocomplete="off" class="input-field"></textarea>
+
+              <button type="submit" class="btn btn-secondary">
+                <span class="text text-1">Generate My Plan</span>
+                <span class="text text-2" aria-hidden="true">Generate My Plan</span>
+              </button>
+
+            </form>
+
+            <div class="form-right text-center" style="background-image: url('./assets/images/form-pattern.png')">
+
+              <h2 class="headline-1 text-center">Talk to a Coach</h2>
+
+              <p class="contact-label">Call or WhatsApp</p>
+
+              <a href="tel:+919876543210" class="body-1 contact-number hover-underline">+91 987 654 3210</a>
+
+              <div class="separator"></div>
+
+              <p class="contact-label">Email Us</p>
+
+              <address class="body-4">
+                coaching@nutriflow.com <br>
+                Response within 2 hours
+              </address>
+
+              <p class="contact-label">Weekday Hours</p>
+
+              <p class="body-4">
+                Monday to Friday <br>
+                9.00 am – 6.00 pm
+              </p>
+
+              <p class="contact-label">Weekend Hours</p>
+
+              <p class="body-4">
+                Saturday & Sunday <br>
+                10.00 am – 4.00 pm
+              </p>
+
+            </div>
+
+          </div>
+
+        </div>
+      </section>
+
+
+      <section class="section features text-center fade-in-up" aria-label="features">
+        <div class="container">
+
+          <p class="section-subtitle label-2">Built on Proven Foundations</p>
+
+          <h2 class="headline-1 section-title">Why NutriFlow Works</h2>
+
+          <ul class="grid-list">
+
+            <li class="feature-item">
+              <div class="feature-card">
+
+                <div class="card-icon">
+                  <img src="./assets/images/features-icon-1.png" width="100" height="80" loading="lazy" alt="Scientific Icon">
+                </div>
+
+                <h3 class="title-2 card-title">Research-Backed Meals</h3>
+
+                <p class="label-1 card-text">Your plan is built using nutritional science — so every calorie actively works toward your goal, not against it.</p>
+
+              </div>
+            </li>
+
+            <li class="feature-item">
+              <div class="feature-card">
+
+                <div class="card-icon">
+                  <img src="./assets/images/features-icon-2.png" width="100" height="80" loading="lazy" alt="Pure ingredients icon">
+                </div>
+
+                <h3 class="title-2 card-title">Whole, Clean Ingredients</h3>
+
+                <p class="label-1 card-text">Meals use minimally processed, locally sourced foods with clear ingredient transparency — nothing hidden.</p>
+
+              </div>
+            </li>
+
+            <li class="feature-item">
+              <div class="feature-card">
+
+                <div class="card-icon">
+                  <img src="./assets/images/features-icon-3.png" width="100" height="80" loading="lazy" alt="Coaches icon">
+                </div>
+
+                <h3 class="title-2 card-title">Certified Nutritionists</h3>
+
+                <p class="label-1 card-text">Get guidance from registered dietitians who understand your health context — not generic fitness advice.</p>
+
+              </div>
+            </li>
+
+            <li class="feature-item">
+              <div class="feature-card">
+
+                <div class="card-icon">
+                  <img src="./assets/images/features-icon-4.png" width="100" height="80" loading="lazy" alt="Subscription icon">
+                </div>
+
+                <h3 class="title-2 card-title">Plans That Adapt</h3>
+
+                <p class="label-1 card-text">Adjust, pause, or rebuild your meal plan at any time as your goals, schedule, or preferences change.</p>
+
+              </div>
+            </li>
+
+          </ul>
+
+          <img src="./assets/images/shape-7.png" width="208" height="178" loading="lazy" alt="shape"
+            class="shape shape-1">
+
+          <img src="./assets/images/shape-8.png" width="120" height="115" loading="lazy" alt="shape"
+            class="shape shape-2">
+
+        </div>
+      </section>
+
+
+      <section class="section event bg-black-10 fade-in-up" aria-label="event">
+        <div class="container">
+
+          <p class="section-subtitle label-2 text-center">Join the Community</p>
+
+          <h2 class="section-title headline-1 text-center">Learn, Challenge Yourself, and Grow</h2>
+
+          <ul class="grid-list">
+
+            <li>
+              <div class="event-card has-before hover:shine">
+
+                <div class="card-banner img-holder" style="--width: 350; --height: 450;">
+                  <img src="https://images.unsplash.com/photo-1505576399279-565b52d4ac71?auto=format&fit=crop&w=350&h=450&q=80" width="350" height="450" loading="lazy"
+                    alt="Sugar Detox Challenge" class="img-cover">
+
+                  <time class="publish-date label-2" datetime="2026-10-24">24/10/2026</time>
+                </div>
+
+                <div class="card-content">
+                  <p class="card-subtitle label-2 text-center">Health Challenge</p>
+
+                  <h3 class="card-title title-2 text-center">
+                    21-Day Sugar Detox Challenge: Kick the Cravings
+                  </h3>
+                </div>
+
+              </div>
+            </li>
+
+            <li>
+              <div class="event-card has-before hover:shine">
+
+                <div class="card-banner img-holder" style="--width: 350; --height: 450;">
+                  <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=350&h=450&q=80" width="350" height="450" loading="lazy"
+                    alt="Plant-Based Eating" class="img-cover">
+
+                  <time class="publish-date label-2" datetime="2026-09-08">08/09/2026</time>
+                </div>
+
+                <div class="card-content">
+                  <p class="card-subtitle label-2 text-center">Interactive Webinar</p>
+
+                  <h3 class="card-title title-2 text-center">
+                    Plant-Based Eating for Optimal Stamina
+                  </h3>
+                </div>
+
+              </div>
+            </li>
+
+            <li>
+              <div class="event-card has-before hover:shine">
+
+                <div class="card-banner img-holder" style="--width: 350; --height: 450;">
+                  <img src="https://images.unsplash.com/photo-1538443313030-e416347d893f?auto=format&fit=crop&w=350&h=450&q=80" width="350" height="450" loading="lazy"
+                    alt="Meal Prep class" class="img-cover">
+
+                  <time class="publish-date label-2" datetime="2026-09-03">03/09/2026</time>
+                </div>
+
+                <div class="card-content">
+                  <p class="card-subtitle label-2 text-center">Hands-On Workshop</p>
+
+                  <h3 class="card-title title-2 text-center">
+                    Meal Prep Masterclass: Cook Once, Eat Clean All Week
+                  </h3>
+                </div>
+
+              </div>
+            </li>
+
+          </ul>
+
+          <a href="#reservation" class="btn btn-primary">
+            <span class="text text-1">Join an Upcoming Event</span>
+            <span class="text text-2" aria-hidden="true">Join an Upcoming Event</span>
+          </a>
+
+        </div>
+      </section>
+
+    </article>
+  </main>
+
+
+  <footer class="footer section has-bg-image text-center"
+    style="background-image: url('./assets/images/footer-bg.jpg')">
+    <div class="container">
+
+      <div class="footer-top grid-list">
+
+        <div class="footer-brand has-before has-after">
+
+          <a href="#" class="logo">
+            <img src="./assets/images/logo.svg" width="160" height="50" loading="lazy" alt="NutriFlow">
+          </a>
+
+          <address class="body-4">
+            Globally Connected Digital Wellness Platform
+          </address>
+
+          <a href="mailto:coaching@nutriflow.com" class="body-4 contact-link">coaching@nutriflow.com</a>
+
+          <a href="tel:+919876543210" class="body-4 contact-link">Consultation Helpline : +91 987 654 3210</a>
+
+          <p class="body-4">
+            Support Available : 09:00 am - 09:00 pm
+          </p>
+
+          <div class="wrapper">
+            <div class="separator"></div>
+            <div class="separator"></div>
+            <div class="separator"></div>
+          </div>
+
+          <p class="title-1">Get News & Health Tips</p>
+
+          <p class="label-1">
+            Subscribe to our Newsletter & Get a <span class="span">Free Macro Guide.</span>
+          </p>
+
+          <form action="" class="input-wrapper" onsubmit="event.preventDefault(); alert('Success! Check your inbox for the Free Macro Guide.');">
+            <div class="icon-wrapper">
+              <ion-icon name="mail-outline" aria-hidden="true"></ion-icon>
+
+              <input type="email" name="email_address" placeholder="Your email" required autocomplete="off" class="input-field">
+            </div>
+
+            <button type="submit" class="btn btn-secondary">
+              <span class="text text-1">Subscribe</span>
+              <span class="text text-2" aria-hidden="true">Subscribe</span>
+            </button>
+          </form>
+
+        </div>
+
+        <ul class="footer-list">
+
+          <li>
+            <a href="#home" class="label-2 footer-link hover-underline">Home</a>
+          </li>
+
+          <li>
+            <a href="#menu" class="label-2 footer-link hover-underline">Healthy Menu</a>
+          </li>
+
+          <li>
+            <a href="#about" class="label-2 footer-link hover-underline">Our Mission</a>
+          </li>
+
+          <li>
+            <a href="#about" class="label-2 footer-link hover-underline">Nutritionists</a>
+          </li>
+
+          <li>
+            <a href="#reservation" class="label-2 footer-link hover-underline">Contact</a>
+          </li>
+
+        </ul>
+
+        <ul class="footer-list">
+
+          <li>
+            <a href="#" class="label-2 footer-link hover-underline">Facebook</a>
+          </li>
+
+          <li>
+            <a href="#" class="label-2 footer-link hover-underline">Instagram</a>
+          </li>
+
+          <li>
+            <a href="#" class="label-2 footer-link hover-underline">Twitter</a>
+          </li>
+
+          <li>
+            <a href="#" class="label-2 footer-link hover-underline">Youtube</a>
+          </li>
+
+          <li>
+            <a href="#" class="label-2 footer-link hover-underline">Google Portal</a>
+          </li>
+
+        </ul>
+
+      </div>
+
+      <div class="footer-bottom">
+
+        <p class="copyright">
+          &copy; 2026 NutriFlow. All Rights Reserved | Fueling Smarter Lifestyles.
+        </p>
+
+      </div>
+
+    </div>
+  </footer>
+
+
+  <a href="#top" class="back-top-btn active" aria-label="back to top" data-back-top-btn>
+    <ion-icon name="chevron-up" aria-hidden="true"></ion-icon>
+  </a>
+
+
+  <script src="./assets/js/script.js"></script>
+  
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+      // 🕵️‍♀️ Scroll Reveal Animations
+      const observerOptions = {
+        root: null,
+        rootMargin: '0px',
+        threshold: 0.1
+      };
+
+      const observer = new IntersectionObserver((entries, observer) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, observerOptions);
+
+      const fadeElements = document.querySelectorAll('.fade-in-up');
+      fadeElements.forEach(el => observer.observe(el));
+
+      // 🥗 Menu Grid Goal-Oriented Filtering Script
+      const filterButtons = document.querySelectorAll(".filter-buttons button");
+      const menuItems = document.querySelectorAll("#menu .grid-list > li:not(.col-span-full)");
+
+      filterButtons.forEach(button => {
+        button.addEventListener("click", function() {
+          // Remove active styles from all buttons
+          filterButtons.forEach(btn => {
+            btn.classList.remove("btn-secondary");
+            btn.classList.add("btn-primary");
+          });
+
+          // Add active styles to clicked button
+          this.classList.remove("btn-primary");
+          this.classList.add("btn-secondary");
+
+          const filterValue = this.getAttribute("data-filter");
+
+          menuItems.forEach(item => {
+            if (filterValue === "all" || item.getAttribute("data-category") === filterValue) {
+              item.style.display = "block";
+              // Reset visual fade animation state
+              item.style.opacity = "1";
+              item.style.transform = "translateY(0)";
+            } else {
+              item.style.display = "none";
+            }
+          });
+        });
+      });
+    });
+  </script>
+
+  <script type="module" src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.esm.js"></script>
+  <script nomodule src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.js"></script>
+
+</body>
+
+</html>

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 50" width="160" height="50">
+  <path d="M22 12 C32 12, 36 20, 36 34 C22 34, 12 30, 12 20 C12 15, 16 12, 22 12 Z" fill="#10B981" />
+  <path d="M22 12 C27 22, 22 30, 36 34" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.8" />
+  <text x="45" y="33" font-family="'Forum', serif, cursive" font-size="20" font-weight="bold" fill="#ffffff" letter-spacing="0.5">Nutri<tspan fill="#10B981">Flow</tspan></text>
+</svg>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 133 134" width="133" height="134">
+  <circle cx="66.5" cy="67" r="60" fill="#10B981" />
+  <circle cx="66.5" cy="67" r="54" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="4,4" />
+  <text x="66.5" y="58" font-family="'Forum', serif" font-size="14" font-weight="bold" fill="#ffffff" text-anchor="middle">100%</text>
+  <text x="66.5" y="74" font-family="'Forum', serif" font-size="10" fill="#ffffff" text-anchor="middle" letter-spacing="1">SCIENCE</text>
+  <text x="66.5" y="86" font-family="'Forum', serif" font-size="10" fill="#ffffff" text-anchor="middle" letter-spacing="1">BACKED</text>
+</svg>
