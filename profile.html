@@ -1,0 +1,1650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile — NutriFlow</title>
+  <meta name="description" content="Track your wellness progress, achievements, streaks, and personal transformation journey.">
+  <link rel="shortcut icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Forum&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/css/global.css">
+  
+  <style>
+    /* ============================================================
+       DESIGN SYSTEM & ACCENTS
+       ============================================================ */
+    :root {
+      --gold:      hsl(38, 61%, 73%);
+      --silver:    hsla(0, 0%, 78%, 1);
+      --bg1:       hsla(210, 4%, 9%,  1);
+      --bg2:       hsla(210, 4%, 11%, 1);
+      --white:     hsla(0, 0%, 100%, 1);
+      --wa20:      hsla(0, 0%, 100%, 0.2);
+      --wa10:      hsla(0, 0%, 100%, 0.1);
+      --wa06:      hsla(0, 0%, 100%, 0.06);
+      --green:     #10B981;
+      --green-d:   #059669;
+      --green-gl:  rgba(16,185,129,0.15);
+      --prot:      #93C5FD;
+      --carb:      #FCD34D;
+      --fat:       #FCA5A5;
+      --water:     #67E8F9;
+      --fd:        'Forum', cursive;
+      --fb:        'DM Sans', sans-serif;
+      --r:         12px;
+      --rs:        8px;
+      --t:         250ms ease;
+      --sh:        0 8px 32px rgba(0,0,0,.45);
+      --shg:       0 6px 24px rgba(16,185,129,.25);
+    }
+
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    html {
+      font-size: 10px;
+      scroll-behavior: smooth;
+    }
+    
+    body {
+      background: var(--bg1);
+      color: var(--white);
+      font-family: var(--fb);
+      font-size: 1.4rem;
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+    
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      font-family: inherit;
+      color: inherit;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 1300px;
+      margin-inline: auto;
+      padding-inline: 24px;
+    }
+    
+    .gap {
+      padding-block: 60px;
+    }
+
+    /* PRELOADER */
+    .preload {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100vh;
+      background-color: var(--bg1);
+      z-index: 1000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: opacity 500ms ease, visibility 500ms ease;
+    }
+    
+    .preload.loaded {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    
+    .circle-loader {
+      width: 50px;
+      height: 50px;
+      border: 3px solid var(--wa10);
+      border-top-color: var(--green);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* HEADER */
+    .dh {
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      background: rgba(14, 15, 17, 0.93);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--wa10);
+      padding-block: 14px;
+    }
+    
+    .dh .wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    
+    .dlogo img {
+      height: 40px;
+      width: auto;
+    }
+    
+    .dnav {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+    
+    .dnav a {
+      font-size: 1.35rem;
+      font-weight: 500;
+      color: var(--silver);
+      padding: 8px 14px;
+      border-radius: var(--rs);
+      transition: all var(--t);
+    }
+    
+    .dnav a:hover {
+      color: var(--white);
+      background: var(--wa06);
+    }
+    
+    .dnav a.act {
+      color: var(--green);
+      background: var(--green-gl);
+    }
+    
+    .uav {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--green), var(--gold));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #000;
+      border: 2px solid var(--green);
+      flex-shrink: 0;
+      transition: box-shadow var(--t);
+    }
+    
+    .uav:hover {
+      box-shadow: var(--shg);
+    }
+
+    /* SECTION 1: PROFILE HERO */
+    .p-hero {
+      background: linear-gradient(135deg, #131c18 0%, #161815 60%, var(--bg1) 100%);
+      border: 1px solid rgba(16, 185, 129, 0.18);
+      border-radius: 16px;
+      padding: 40px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 36px;
+      align-items: center;
+      margin-top: 20px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--sh);
+    }
+    
+    @media (max-width: 900px) {
+      .p-hero {
+        grid-template-columns: 1fr;
+        text-align: center;
+        padding: 30px;
+        gap: 24px;
+      }
+    }
+    
+    .p-hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 80% 20%, rgba(16, 185, 129, 0.06), transparent);
+      pointer-events: none;
+    }
+    
+    .p-avatar-wrap {
+      position: relative;
+      width: 120px;
+      height: 120px;
+      margin-inline: auto;
+    }
+    
+    .p-avatar {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--green), var(--gold));
+      border: 4px solid var(--bg2);
+      box-shadow: var(--shg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--fd);
+      font-size: 4.8rem;
+      font-weight: 700;
+      color: #000;
+    }
+    
+    .p-badge-lvl {
+      position: absolute;
+      bottom: -5px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--gold);
+      color: #000;
+      font-size: 1.1rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 20px;
+      white-space: nowrap;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+    
+    .p-info h1 {
+      font-family: var(--fd);
+      font-size: clamp(3.2rem, 5vw, 4.4rem);
+      line-height: 1.1;
+      margin-bottom: 8px;
+    }
+    
+    .p-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    
+    @media (max-width: 900px) {
+      .p-chips { justify-content: center; }
+    }
+    
+    .p-chip {
+      background: var(--wa06);
+      border: 1px solid var(--wa10);
+      padding: 4px 12px;
+      border-radius: 99px;
+      font-size: 1.25rem;
+      color: var(--silver);
+      font-weight: 500;
+    }
+    
+    .p-meta {
+      font-size: 1.3rem;
+      color: var(--silver);
+    }
+    
+    .p-meta strong {
+      color: var(--white);
+    }
+    
+    .p-streak-card {
+      background: rgba(14, 15, 17, 0.7);
+      border: 1px solid var(--wa10);
+      border-radius: var(--r);
+      padding: 20px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 160px;
+    }
+    
+    @media (max-width: 900px) {
+      .p-streak-card { margin-inline: auto; }
+    }
+    
+    .p-streak-num {
+      font-family: var(--fd);
+      font-size: 3.6rem;
+      color: var(--green);
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+    
+    .p-streak-lbl {
+      font-size: 1.15rem;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: var(--silver);
+      font-weight: 700;
+    }
+
+    /* GRID COLS: Wellness score centerpiece + Progress metrics */
+    .centerpiece-row {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 20px;
+      margin-top: 30px;
+    }
+    
+    @media (max-width: 950px) {
+      .centerpiece-row { grid-template-columns: 1fr; }
+    }
+
+    /* SECTION 9: PERSONAL WELLNESS SCORE (Centerpiece) */
+    .score-card {
+      background: var(--bg2);
+      border: 1px solid var(--wa10);
+      border-radius: var(--r);
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      box-shadow: var(--sh);
+      position: relative;
+    }
+    
+    .score-title {
+      font-family: var(--fd);
+      font-size: 2.4rem;
+      margin-bottom: 24px;
+    }
+    
+    .score-ring-container {
+      position: relative;
+      width: 170px;
+      height: 170px;
+      margin-bottom: 24px;
+    }
+    
+    .score-svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+    
+    .score-ring-bg {
+      fill: none;
+      stroke: var(--wa06);
+      stroke-width: 10;
+    }
+    
+    .score-ring-fill {
+      fill: none;
+      stroke: url(#score-grad);
+      stroke-width: 10;
+      stroke-linecap: round;
+      stroke-dasharray: 471.24; /* 2 * PI * 75 */
+      stroke-dashoffset: 471.24;
+      transition: stroke-dashoffset 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .score-val-box {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .score-num {
+      font-family: var(--fd);
+      font-size: 4.8rem;
+      color: var(--white);
+      line-height: 1;
+    }
+    
+    .score-max {
+      font-size: 1.25rem;
+      color: var(--silver);
+    }
+    
+    .score-label {
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid var(--green);
+      color: var(--green);
+      font-size: 1.15rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 3px 12px;
+      border-radius: 20px;
+      letter-spacing: 0.05em;
+    }
+    
+    .score-breakdown {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      border-top: 1px solid var(--wa10);
+      padding-top: 20px;
+      margin-top: 10px;
+    }
+    
+    .score-bd-item {
+      text-align: center;
+    }
+    
+    .score-bd-val {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--white);
+    }
+    
+    .score-bd-lbl {
+      font-size: 1rem;
+      color: var(--silver);
+      margin-top: 2px;
+    }
+
+    /* SECTION 2: PROGRESS METRICS */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      height: 100%;
+    }
+    
+    @media (max-width: 600px) {
+      .metrics-grid { grid-template-columns: 1fr 1fr; }
+    }
+    
+    .metric-card {
+      background: var(--bg2);
+      border: 1px solid var(--wa10);
+      border-radius: var(--r);
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all var(--t);
+    }
+    
+    .metric-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--sh);
+      border-color: var(--wa20);
+    }
+    
+    .m-icon {
+      font-size: 2.6rem;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+    
+    .m-num {
+      font-family: var(--fd);
+      font-size: clamp(2.8rem, 4vw, 3.4rem);
+      line-height: 1;
+      margin-bottom: 2px;
+    }
+    
+    .m-lbl {
+      font-size: 1.15rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--silver);
+      font-weight: 700;
+    }
+
+    /* SECTION 5: ACTIVITY CALENDAR (GitHub-style Contribution Grid) */
+    .calendar-card {
+      background: var(--bg2);
+      border: 1px solid var(--wa10);
+      border-radius: var(--r);
+      padding: 28px;
+      box-shadow: var(--sh);
+      margin-top: 20px;
+    }
+    
+    .cal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    
+    .cal-header h2 {
+      font-family: var(--fd);
+      font-size: 2.4rem;
+    }
+    
+    .cal-legend {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 1.15rem;
+      color: var(--silver);
+    }
+    
+    .legend-box {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+    }
+    
+    .legend-box.v0 { background: var(--wa06); }
+    .legend-box.v1 { background: rgba(16, 185, 129, 0.25); }
+    .legend-box.v2 { background: rgba(16, 185, 129, 0.5); }
+    .legend-box.v3 { background: rgba(16, 185, 129, 0.8); }
+    
+    .cal-grid-scroll {
+      width: 100%;
+      overflow-x: auto;
+      padding-bottom: 10px;
+    }
+    
+    .cal-grid {
+      display: grid;
+      grid-template-flow: column;
+      grid-template-columns: repeat(15, 1fr);
+      gap: 6px;
+      min-width: 700px;
+    }
+    
+    .cal-col {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    
+    .cal-cell {
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 3px;
+      position: relative;
+      cursor: pointer;
+      transition: all 150ms ease;
+    }
+    
+    .cal-cell:hover {
+      transform: scale(1.15);
+      z-index: 10;
+      box-shadow: 0 0 6px var(--green);
+    }
+    
+    .cal-cell.lvl-0 { background: var(--wa06); }
+    .cal-cell.lvl-1 { background: rgba(16, 185, 129, 0.25); }
+    .cal-cell.lvl-2 { background: rgba(16, 185, 129, 0.55); }
+    .cal-cell.lvl-3 { background: rgba(16, 185, 129, 0.85); }
+    
+    /* Simple dynamic tooltip simulation */
+    .cal-cell::after {
+      content: attr(data-tip);
+      position: absolute;
+      bottom: 120%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0e0f11;
+      border: 1px solid var(--green);
+      color: var(--white);
+      font-size: 1.1rem;
+      padding: 4px 10px;
+      border-radius: var(--rs);
+      white-space: nowrap;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 150ms ease;
+      pointer-events: none;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    }
+    
+    .cal-cell:hover::after {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    /* ROW COLS: Achievements + Timeline */
+    .columns-row {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 20px;
+      margin-top: 20px;
+    }
+    
+    @media (max-width: 950px) {
+      .columns-row { grid-template-columns: 1fr; }
+    }
+
+    /* SECTION 4: ACHIEVEMENTS */
+    .ach-card {
+      background: var(--bg2);
+      border: 1px solid var(--wa10);
+      border-radius: var(--r);
+      padding: 28px;
+      box-shadow: var(--sh);
+    }
+    
+    .ach-card h2 {
+      font-family: var(--fd);
+      font-size: 2.4rem;
+      margin-bottom: 20px;
+    }
+    
+    .ach-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    
+    .ach-item {
+      background: var(--bg1);
+      border: 1px solid var(--wa06);
+      border-radius: var(--rs);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      transition: all var(--t);
+      position: relative;
+    }
+    
+    .ach-item:hover {
+      border-color: var(--wa20);
+    }
+    
+    .ach-badge-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      flex-shrink: 0;
+    }
+    
+    .ach-item.unlocked .ach-badge-icon {
+      background: rgba(205, 167, 105, 0.12);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      box-shadow: 0 0 10px rgba(205, 167, 105, 0.15);
+    }
+    
+    .ach-item.locked .ach-badge-icon {
+      background: var(--wa06);
+      border: 1px solid var(--wa10);
+      color: var(--silver);
+      filter: grayscale(1);
+    }
+    
+    .ach-info {
+      flex-grow: 1;
+    }
+    
+    .ach-name {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: 2px;
+    }
+    
+    .ach-item.locked .ach-name {
+      color: var(--silver);
+    }
+    
+    .ach-desc {
+      font-size: 1.2rem;
+      color: var(--silver);
+      line-height: 1.4;
+    }
+    
+    .ach-progress-box {
+      width: 100px;
+      margin-left: auto;
+      text-align: right;
+    }
+    
+    @media (max-width: 480px) {
+      .ach-progress-box { display: none; }
+    }
+    
+    .ach-prog-lbl {
+      font-size: 1rem;
+      color: var(--silver);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    
+    .ach-prog-bar {
+      width: 100%;
+      height: 4px;
+      background: var(--wa06);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    
+    .ach-prog-fill {
+      height: 100%;
+      background: var(--gold);
+      border-radius: 99px;
+    }
+
+    /* SECTION 3: TRANSFORMATION JOURNEY (Timeline) */
+    .timeline-card {
+      background: var(--bg2);
+      border: 1px solid var(--wa10);
+      border-radius: var(--r);
+      padding: 28px;
+      box-shadow: var(--sh);
+    }
+    
+    .timeline-card h2 {
+      font-family: var(--fd);
+      font-size: 2.4rem;
+      margin-bottom: 24px;
+    }
+    
+    .timeline-track {
+      position: relative;
+      padding-left: 32px;
+    }
+    
+    .timeline-track::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 11px;
+      width: 2px;
+      height: 100%;
+      background: var(--wa10);
+    }
+    
+    .timeline-node {
+      position: relative;
+      margin-bottom: 28px;
+    }
+    
+    .timeline-node:last-child {
+      margin-bottom: 0;
+    }
+    
+    .timeline-circle {
+      position: absolute;
+      top: 3px;
+      left: -32px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--bg2);
+      border: 2px solid var(--wa20);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--t);
+      z-index: 2;
+    }
+    
+    .timeline-circle::after {
+      content: '';
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--wa20);
+      transition: all var(--t);
+    }
+    
+    .timeline-node.act .timeline-circle {
+      border-color: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+    
+    .timeline-node.act .timeline-circle::after {
+      background: var(--green);
+    }
+    
+    .timeline-card-inner {
+      background: var(--bg1);
+      border: 1px solid var(--wa06);
+      border-radius: var(--rs);
+      padding: 18px;
+      transition: all var(--t);
+    }
+    
+    .timeline-card-inner:hover {
+      border-color: var(--gold);
+    }
+    
+    .timeline-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    
+    .timeline-week {
+      font-size: 1.15rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: var(--gold);
+    }
+    
+    .timeline-weight {
+      font-family: var(--fd);
+      font-size: 1.9rem;
+      color: var(--white);
+    }
+    
+    .timeline-stats {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 8px;
+      font-size: 1.25rem;
+      color: var(--silver);
+    }
+    
+    .timeline-stats strong {
+      color: var(--white);
+    }
+    
+    .timeline-note {
+      font-size: 1.2rem;
+      color: var(--silver);
+      line-height: 1.5;
+    }
+
+    /* SECTION 8: AI PROGRESS INSIGHTS */
+    .insights-title {
+      font-family: var(--fd);
+      font-size: 2.8rem;
+      margin-top: 40px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    
+    .insights-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 60px;
+    }
+    
+    @media (max-width: 900px) {
+      .insights-grid { grid-template-columns: 1fr; }
+    }
+    
+    .insight-card {
+      background: var(--bg2);
+      border: 1px solid var(--wa10);
+      border-radius: var(--r);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: all var(--t);
+    }
+    
+    .insight-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--sh);
+    }
+    
+    .insight-card.n { border-left: 3px solid var(--green); }
+    .insight-card.p { border-left: 3px solid var(--prot); }
+    .insight-card.c { border-left: 3px solid var(--gold); }
+    
+    .insight-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    
+    .insight-pct {
+      font-family: var(--fd);
+      font-size: 2.4rem;
+      line-height: 1;
+    }
+    
+    .insight-card.n .insight-pct { color: var(--green); }
+    .insight-card.p .insight-pct { color: var(--prot); }
+    .insight-card.c .insight-pct { color: var(--gold); }
+    
+    .insight-lbl {
+      font-size: 1rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--silver);
+    }
+    
+    .insight-name {
+      font-family: var(--fd);
+      font-size: 2rem;
+      color: var(--white);
+    }
+    
+    .insight-desc {
+      font-size: 1.25rem;
+      color: var(--silver);
+      line-height: 1.5;
+    }
+
+    /* SECTION 6: SAVED MEALS SHELF (Horizontal display cards) */
+    .saved-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+    
+    @media (max-width: 950px) {
+      .saved-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    
+    @media (max-width: 600px) {
+      .saved-grid { grid-template-columns: 1fr; }
+    }
+    
+    .saved-card-h {
+      background: var(--bg2);
+      border: 1px solid var(--wa10);
+      border-radius: var(--r);
+      display: flex;
+      overflow: hidden;
+      transition: all var(--t);
+    }
+    
+    .saved-card-h:hover {
+      transform: translateY(-3px);
+      border-color: rgba(205, 167, 105, 0.4);
+      box-shadow: var(--sh);
+    }
+    
+    .saved-img-h {
+      width: 110px;
+      height: 100%;
+      min-height: 130px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    
+    .saved-img-h img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    
+    .saved-body-h {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex-grow: 1;
+    }
+    
+    .saved-name-h {
+      font-family: var(--fd);
+      font-size: 1.7rem;
+      line-height: 1.2;
+      color: var(--white);
+      margin-bottom: 4px;
+    }
+    
+    .saved-kcal-h {
+      font-size: 1.15rem;
+      color: var(--green);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    
+    .saved-actions-h {
+      display: flex;
+      gap: 8px;
+    }
+    
+    .btn-rem-h {
+      font-size: 1.1rem;
+      border: 1px solid var(--wa10);
+      border-radius: var(--rs);
+      padding: 4px 8px;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--silver);
+      transition: all var(--t);
+    }
+    
+    .btn-rem-h:hover {
+      border-color: var(--fat);
+      color: var(--fat);
+      background: rgba(252, 165, 165, 0.05);
+    }
+
+    /* FOOTER */
+    .df {
+      border-top: 1px solid var(--wa10);
+      padding-block: 22px;
+      text-align: center;
+      margin-top: 60px;
+    }
+    
+    .df p {
+      font-size: 1.3rem;
+      color: var(--silver);
+    }
+    
+    .df a {
+      color: var(--green);
+    }
+    
+    .df a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body id="dash-top">
+
+  <!-- PRELOADER -->
+  <div class="preload" data-preaload>
+    <div class="circle-loader"></div>
+  </div>
+
+  <!-- HEADER -->
+  <header class="dh" role="banner">
+    <div class="wrap">
+      <a href="./index.html" class="dlogo" aria-label="NutriFlow Home">
+        <img src="./assets/images/logo.svg" width="140" height="44" alt="NutriFlow">
+      </a>
+      <nav class="dnav" aria-label="Profile navigation">
+        <a href="./index.html">Home</a>
+        <a href="./dashboard.html">Dashboard</a>
+        <a href="./meal-discovery.html">Discover Meals</a>
+        <a href="./planner.html">AI Planner</a>
+        <a href="marketplace.html">Marketplace</a>
+        <a href="nutrition-intelligence.html">Intelligence</a>
+        <a href="./profile.html" class="act">My Profile</a>
+      </nav>
+      <div>
+        <a href="./dashboard.html" class="uav" title="Madhavan Singh" aria-label="User profile">M</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+
+      <!-- ============================================================
+           SECTION 1: PROFILE HERO
+           ============================================================ -->
+      <section class="p-hero" aria-label="User Profile Hero">
+        
+        <div class="p-avatar-wrap">
+          <div class="p-avatar" id="avatarLetter">M</div>
+          <span class="p-badge-lvl">Level 7 Explorer</span>
+        </div>
+        
+        <div class="p-info">
+          <h1 id="profName">Madhavan</h1>
+          <div class="p-chips">
+            <span class="p-chip" id="goalChip">&#128170; Muscle Gain Journey</span>
+            <span class="p-chip">&#127941; Gold Status</span>
+            <span class="p-chip">&#128293; 23 Day Streak</span>
+          </div>
+          <p class="p-meta">Member Since: <strong>May 2026</strong> &nbsp;&middot;&nbsp; Last Sync: <strong>Just Now</strong></p>
+        </div>
+        
+        <div class="p-streak-card">
+          <div class="p-streak-num" id="sNum">23</div>
+          <div class="p-streak-lbl">Day Streak</div>
+        </div>
+
+      </section>
+
+      <!-- Centerpiece Row: Wellness score circle (Section 9) + Metrics grid (Section 2) -->
+      <div class="centerpiece-row">
+        
+        <!-- SECTION 9: PERSONAL WELLNESS SCORE -->
+        <section class="score-card" aria-label="Personal Wellness Score">
+          <h2 class="score-title">Personal Wellness Score</h2>
+          
+          <div class="score-ring-container">
+            <svg class="score-svg" viewBox="0 0 160 160">
+              <defs>
+                <linearGradient id="score-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#059669"/>
+                  <stop offset="100%" stop-color="#34D399"/>
+                </linearGradient>
+              </defs>
+              <circle class="score-ring-bg" cx="80" cy="80" r="75"/>
+              <circle class="score-ring-fill" cx="80" cy="80" r="75" id="scoreRing"/>
+            </svg>
+            <div class="score-val-box">
+              <div class="score-num" id="scoreNum">0</div>
+              <div class="score-max">/ 100</div>
+            </div>
+          </div>
+          
+          <span class="score-label">Excellent Health Rating</span>
+          
+          <div class="score-breakdown">
+            <div class="score-bd-item"><div class="score-bd-val">92%</div><div class="score-bd-lbl">Nutr.</div></div>
+            <div class="score-bd-item"><div class="score-bd-val">87%</div><div class="score-bd-lbl">Cons.</div></div>
+            <div class="score-bd-item"><div class="score-bd-val">80%</div><div class="score-bd-lbl">Hydr.</div></div>
+            <div class="score-bd-item"><div class="score-bd-val">95%</div><div class="score-bd-lbl">Activ.</div></div>
+            <div class="score-bd-item"><div class="score-bd-val">85%</div><div class="score-bd-lbl">Sleep</div></div>
+          </div>
+        </section>
+
+        <!-- SECTION 2: PROGRESS METRICS GRID -->
+        <section class="metrics-grid" aria-label="Progress Metrics Grid">
+          
+          <div class="metric-card">
+            <div class="m-icon">&#9878;</div>
+            <div>
+              <div class="m-num" id="cWeight">-2.2 kg</div>
+              <div class="m-lbl">Weight Progress</div>
+            </div>
+          </div>
+          
+          <div class="metric-card">
+            <div class="m-icon">&#128293;</div>
+            <div>
+              <div class="m-num" id="cCal">49.7k</div>
+              <div class="m-lbl">Calories Tracked</div>
+            </div>
+          </div>
+          
+          <div class="metric-card">
+            <div class="m-icon">&#129345;</div>
+            <div>
+              <div class="m-num" id="cMeals">84</div>
+              <div class="m-lbl">Meals Logged</div>
+            </div>
+          </div>
+          
+          <div class="metric-card">
+            <div class="m-icon">&#128221;</div>
+            <div>
+              <div class="m-num" id="cPlans">4</div>
+              <div class="m-lbl">Plans Generated</div>
+            </div>
+          </div>
+          
+          <div class="metric-card">
+            <div class="m-icon">&#9989;</div>
+            <div>
+              <div class="m-num" id="cGoals">18</div>
+              <div class="m-lbl">Goals Completed</div>
+            </div>
+          </div>
+          
+          <div class="metric-card">
+            <div class="m-icon">&#127942;</div>
+            <div>
+              <div class="m-num" id="cRank">#14</div>
+              <div class="m-lbl">Community Rank</div>
+            </div>
+          </div>
+          
+        </section>
+
+      </div>
+
+      <!-- SECTION 5: ACTIVITY CALENDAR (GitHub-style Grid) -->
+      <section class="calendar-card" aria-label="Weekly Activity Contribution Calendar">
+        <div class="cal-header">
+          <h2>Activity Calendar</h2>
+          <div class="cal-legend">
+            <span>Less</span>
+            <div class="legend-box v0"></div>
+            <div class="legend-box v1"></div>
+            <div class="legend-box v2"></div>
+            <div class="legend-box v3"></div>
+            <span>More Activity</span>
+          </div>
+        </div>
+        
+        <div class="cal-grid-scroll">
+          <div class="cal-grid" id="calGrid">
+            <!-- Rendered dynamically by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Row: Achievements (Section 4) + Timeline (Section 3) -->
+      <div class="columns-row">
+        
+        <!-- SECTION 4: ACHIEVEMENTS -->
+        <section class="ach-card" aria-label="Achievements Badges">
+          <h2>Achievements</h2>
+          
+          <div class="ach-list">
+            
+            <div class="ach-item unlocked">
+              <div class="ach-badge-icon">&#129345;</div>
+              <div class="ach-info">
+                <h3 class="ach-name">First Meal Logged</h3>
+                <p class="ach-desc">Initiated tracking by logging a healthy custom breakfast.</p>
+              </div>
+              <div class="ach-progress-box">
+                <div class="ach-prog-lbl">100%</div>
+                <div class="ach-prog-bar"><div class="ach-prog-fill" style="width: 100%;"></div></div>
+              </div>
+            </div>
+            
+            <div class="ach-item unlocked">
+              <div class="ach-badge-icon">&#128293;</div>
+              <div class="ach-info">
+                <h3 class="ach-name">7 Day Streak</h3>
+                <p class="ach-desc">Logged caloric and fluid metrics for 7 consecutive days.</p>
+              </div>
+              <div class="ach-progress-box">
+                <div class="ach-prog-lbl">100%</div>
+                <div class="ach-prog-bar"><div class="ach-prog-fill" style="width: 100%;"></div></div>
+              </div>
+            </div>
+            
+            <div class="ach-item unlocked">
+              <div class="ach-badge-icon">&#128170;</div>
+              <div class="ach-info">
+                <h3 class="ach-name">Protein Master</h3>
+                <p class="ach-desc">Averaged above 150g protein intake daily for 14 days.</p>
+              </div>
+              <div class="ach-progress-box">
+                <div class="ach-prog-lbl">100%</div>
+                <div class="ach-prog-bar"><div class="ach-prog-fill" style="width: 100%;"></div></div>
+              </div>
+            </div>
+            
+            <div class="ach-item locked">
+              <div class="ach-badge-icon">&#127941;</div>
+              <div class="ach-info">
+                <h3 class="ach-name">30 Day Streak</h3>
+                <p class="ach-desc">Log calorie metrics for 30 consecutive days.</p>
+              </div>
+              <div class="ach-progress-box">
+                <div class="ach-prog-lbl">23 / 30</div>
+                <div class="ach-prog-bar"><div class="ach-prog-fill" style="width: 76%;"></div></div>
+              </div>
+            </div>
+            
+            <div class="ach-item locked">
+              <div class="ach-badge-icon">&#128167;</div>
+              <div class="ach-info">
+                <h3 class="ach-name">Healthy Habits</h3>
+                <p class="ach-desc">Log water and sleep goals together for 10 consecutive days.</p>
+              </div>
+              <div class="ach-progress-box">
+                <div class="ach-prog-lbl">8 / 10</div>
+                <div class="ach-prog-bar"><div class="ach-prog-fill" style="width: 80%;"></div></div>
+              </div>
+            </div>
+            
+            <div class="ach-item locked">
+              <div class="ach-badge-icon">&#9989;</div>
+              <div class="ach-info">
+                <h3 class="ach-name">Goal Crusher</h3>
+                <p class="ach-desc">Hit macro calorie allocations exactly for 21 days.</p>
+              </div>
+              <div class="ach-progress-box">
+                <div class="ach-prog-lbl">12 / 21</div>
+                <div class="ach-prog-bar"><div class="ach-prog-fill" style="width: 57%;"></div></div>
+              </div>
+            </div>
+            
+          </div>
+        </section>
+
+        <!-- SECTION 3: TRANSFORMATION TIMELINE -->
+        <section class="timeline-card" aria-label="Timeline Journey">
+          <h2>Transformation Journey</h2>
+          
+          <div class="timeline-track">
+            
+            <div class="timeline-node">
+              <div class="timeline-circle"></div>
+              <div class="timeline-card-inner">
+                <div class="timeline-hdr">
+                  <span class="timeline-week">Week 1 &middot; Baseline</span>
+                  <span class="timeline-weight">78.0 kg</span>
+                </div>
+                <div class="timeline-stats">
+                  <span>Nutr. Score: <strong>68%</strong></span>
+                  <span>Consistency: <strong>40%</strong></span>
+                </div>
+                <p class="timeline-note">Initial setup, physical metrics capture, and first meal planning configuration.</p>
+              </div>
+            </div>
+            
+            <div class="timeline-node">
+              <div class="timeline-circle"></div>
+              <div class="timeline-card-inner">
+                <div class="timeline-hdr">
+                  <span class="timeline-week">Week 4 &middot; Habituation</span>
+                  <span class="timeline-weight">77.4 kg</span>
+                </div>
+                <div class="timeline-stats">
+                  <span>Nutr. Score: <strong>80%</strong></span>
+                  <span>Consistency: <strong>72%</strong></span>
+                </div>
+                <p class="timeline-note">Adopting structured morning protein oats and evening paneer/tofu substitutes.</p>
+              </div>
+            </div>
+            
+            <div class="timeline-node">
+              <div class="timeline-circle"></div>
+              <div class="timeline-card-inner">
+                <div class="timeline-hdr">
+                  <span class="timeline-week">Week 8 &middot; Adaptation</span>
+                  <span class="timeline-weight">76.5 kg</span>
+                </div>
+                <div class="timeline-stats">
+                  <span>Nutr. Score: <strong>88%</strong></span>
+                  <span>Consistency: <strong>90%</strong></span>
+                </div>
+                <p class="timeline-note">Strength increases reported. Sub-cutaneous body fat index drop noted by coach.</p>
+              </div>
+            </div>
+            
+            <div class="timeline-node act">
+              <div class="timeline-circle"></div>
+              <div class="timeline-card-inner" style="border-color: var(--green);">
+                <div class="timeline-hdr">
+                  <span class="timeline-week" style="color:var(--green)">Week 12 &middot; Optimized (Current)</span>
+                  <span class="timeline-weight" style="color:var(--green)">75.8 kg</span>
+                </div>
+                <div class="timeline-stats">
+                  <span>Nutr. Score: <strong>94%</strong></span>
+                  <span>Consistency: <strong>95%</strong></span>
+                </div>
+                <p class="timeline-note">Optimal caloric splits active. High daily metabolic energy reported continuously.</p>
+              </div>
+            </div>
+            
+          </div>
+        </section>
+
+      </div>
+
+      <!-- SECTION 8: AI PROGRESS INSIGHTS -->
+      <section aria-label="AI Progress Insights">
+        <h2 class="insights-title">AI Progress Insights</h2>
+        
+        <div class="insights-grid">
+          
+          <div class="insight-card n">
+            <div class="insight-hdr">
+              <span class="insight-pct">92%</span>
+              <span class="insight-lbl">Calorie target match</span>
+            </div>
+            <h3 class="insight-name">Macro Targets Crushed</h3>
+            <p class="insight-desc">You completed 92% of your target nutrition goals this month, outperforming 95% of active users in the same category.</p>
+          </div>
+          
+          <div class="insight-card p">
+            <div class="insight-hdr">
+              <span class="insight-pct">+18%</span>
+              <span class="insight-lbl">Protein recovery</span>
+            </div>
+            <h3 class="insight-name">Lean Retention Up</h3>
+            <p class="insight-desc">Protein timing regularity improved by 18% compared to last month, boosting lean muscle tissue preservation rates.</p>
+          </div>
+          
+          <div class="insight-card c">
+            <div class="insight-hdr">
+              <span class="insight-pct">+24%</span>
+              <span class="insight-lbl">Hydration score</span>
+            </div>
+            <h3 class="insight-name">Consistent Recovery</h3>
+            <p class="insight-desc">Sleep tracking patterns and water intake compliance rose by 24%, showing a direct decrease in fatigue indicators.</p>
+          </div>
+          
+        </div>
+      </section>
+
+      <!-- SECTION 6: SAVED MEALS FAVORITES (Horizontal Layouts) -->
+      <section class="gap" style="border-top: 1px solid var(--wa06);" aria-label="Saved Meals Collection">
+        <h2 class="shelf-title" style="margin-bottom: 24px;">Saved Meals Collection</h2>
+        
+        <div class="saved-grid" id="savedGrid"></div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="df" role="contentinfo">
+    <div class="wrap">
+      <p>&copy; 2026 <a href="./index.html">NutriFlow</a> &nbsp;&middot;&nbsp; 
+        All Rights Reserved &nbsp;&middot;&nbsp; 
+        <a href="./index.html">Back to Home</a>
+      </p>
+    </div>
+  </footer>
+
+  <!-- ============================================================
+       PROFILE HUB CORE SCRIPTS
+       ============================================================ -->
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      // Dismiss Preloader quickly (within 1.5s max)
+      const preloader = document.querySelector("[data-preaload]");
+      if (preloader) {
+        const removePreloader = () => {
+          preloader.classList.add("loaded");
+          document.body.classList.add("loaded");
+        };
+        window.addEventListener("load", removePreloader);
+        setTimeout(removePreloader, 1200);
+      }
+
+      // 1. Dynamic Parameter Handling (Name and Goal Rebranding)
+      const urlParams = new URLSearchParams(window.location.search);
+      let name = "Madhavan";
+      let goal = "muscle-gain";
+      
+      const storedUser = localStorage.getItem("nutriflow_user");
+      if (storedUser) {
+        const u = JSON.parse(storedUser);
+        name = u.name || name;
+        goal = u.goal || goal;
+      }
+      
+      if (urlParams.has('name') && urlParams.get('name').trim() !== '') {
+        name = urlParams.get('name').trim();
+      }
+      if (urlParams.has('goal')) {
+        goal = urlParams.get('goal');
+      }
+      
+      document.getElementById("profName").innerText = name;
+      document.getElementById("avatarLetter").innerText = name.charAt(0).toUpperCase();
+      
+      const goalChip = document.getElementById("goalChip");
+      if (goal === 'weight-loss') {
+        goalChip.innerHTML = "&#128293; Weight Loss Journey";
+      } else if (goal === 'muscle-gain') {
+        goalChip.innerHTML = "&#128170; Muscle Gain Journey";
+      } else if (goal === 'healthy-living') {
+        goalChip.innerHTML = "&#127809; Healthy Living Journey";
+      } else if (goal === 'athletic-performance') {
+        goalChip.innerHTML = "&#9889; Performance Journey";
+      }
+
+      // 2. Count-Up Utility (Ease-out cubic)
+      function animateNumber(el, to, dur, fmt, decimal) {
+        if (!el) return;
+        const start = performance.now();
+        const tick = now => {
+          const progress = Math.min((now - start) / dur, 1);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          const val = decimal ? parseFloat((to * eased).toFixed(1)) : Math.round(to * eased);
+          el.innerHTML = fmt(val);
+          if (progress < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }
+
+      // 3. Score Ring Animation (88%)
+      const scoreC = 2 * Math.PI * 75; // r=75 -> 471.24
+      const ring = document.getElementById("scoreRing");
+      const scoreNum = document.getElementById("scoreNum");
+      ring.style.strokeDasharray = scoreC;
+      ring.style.strokeDashoffset = scoreC;
+
+      const scoreObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            setTimeout(() => {
+              ring.style.strokeDashoffset = scoreC * (1 - 0.88);
+              animateNumber(scoreNum, 88, 1200, v => v);
+            }, 300);
+            scoreObserver.disconnect();
+          }
+        });
+      }, { threshold: 0.1 });
+      scoreObserver.observe(document.querySelector(".score-card"));
+
+      // 4. Contribution Grid (GitHub-style 15 weeks calendar)
+      const calGrid = document.getElementById("calGrid");
+      if (calGrid) {
+        const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        // Generate grid data: 15 columns (weeks) of 7 cells
+        for (let col = 0; col < 15; col++) {
+          const column = document.createElement("div");
+          column.className = "cal-col";
+          
+          for (let row = 0; row < 7; row++) {
+            const cell = document.createElement("div");
+            
+            // Randomize levels for visual richness
+            let lvl = 0;
+            const rand = Math.random();
+            if (rand > 0.8) lvl = 3;
+            else if (rand > 0.5) lvl = 2;
+            else if (rand > 0.25) lvl = 1;
+            
+            cell.className = `cal-cell lvl-${lvl}`;
+            
+            // Tooltip text
+            const dayOffset = (15 - col) * 7 - row;
+            const date = new Date();
+            date.setDate(date.getDate() - dayOffset);
+            const dateStr = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+            
+            let tipText = `${dateStr}: No metrics logged`;
+            if (lvl === 1) tipText = `${dateStr}: 1/4 meals logged, 1.5L water`;
+            else if (lvl === 2) tipText = `${dateStr}: 3/4 meals logged, 2.5L water, sleep logged`;
+            else if (lvl === 3) tipText = `${dateStr}: 4/4 meals logged, 3.5L water, workout completed!`;
+            
+            cell.setAttribute("data-tip", tipText);
+            column.appendChild(cell);
+          }
+          calGrid.appendChild(column);
+        }
+      }
+
+      // Render saved meals collection dynamically
+      renderSavedMeals();
+    });
+
+    // Dynamic Saved Meals Renderer
+    const mealsData = [
+      { id: 1, name: "Grilled Chicken Quinoa Bowl", img: "https://images.unsplash.com/photo-1532550907401-a500c9a57435?auto=format&fit=crop&w=160&h=160&q=80", k: 480, p: 45 },
+      { id: 2, name: "Mediterranean Chickpea Salad", img: "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=160&h=160&q=80", k: 320, p: 12 },
+      { id: 3, name: "Avocado Tofu Grain Bowl", img: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=160&h=160&q=80", k: 410, p: 18 },
+      { id: 4, name: "Zucchini Noodles with Pesto", img: "https://images.unsplash.com/photo-1551183053-bf91a1d81141?auto=format&fit=crop&w=160&h=160&q=80", k: 280, p: 10 },
+      { id: 5, name: "Salmon Sweet Potato Mash", img: "https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&w=160&h=160&q=80", k: 540, p: 38 },
+      { id: 6, name: "Protein Oats & Berry Bowl", img: "https://images.unsplash.com/photo-1517881917430-e70dfb3610aa?auto=format&fit=crop&w=160&h=160&q=80", k: 380, p: 25 },
+      { id: 7, name: "Greek Yogurt Berry Cup", img: "https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=160&h=160&q=80", k: 180, p: 15 },
+      { id: 8, name: "Egg White Avocado Toast", img: "https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=160&h=160&q=80", k: 320, p: 18 },
+      { id: 9, name: "High Protein Pancakes", img: "https://images.unsplash.com/photo-1528207776546-365bb710ee93?auto=format&fit=crop&w=160&h=160&q=80", k: 550, p: 35 },
+      { id: 10, name: "Roasted Paneer Salad", img: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=160&h=160&q=80", k: 390, p: 24 },
+      { id: 11, name: "Vegan Chickpea Mash", img: "https://images.unsplash.com/photo-1505576399279-565b52d4ac71?auto=format&fit=crop&w=160&h=160&q=80", k: 310, p: 14 },
+      { id: 12, name: "Grilled Herb Salmon", img: "https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=160&h=160&q=80", k: 490, p: 36 },
+      { id: 13, name: "Tofu Quinoa Scramble", img: "https://images.unsplash.com/photo-1543339308-43e59d6b73a6?auto=format&fit=crop&w=160&h=160&q=80", k: 340, p: 20 },
+      { id: 14, name: "Egg White Veggie Scramble", img: "https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=160&h=160&q=80", k: 210, p: 16 }
+    ];
+
+    function renderSavedMeals() {
+      const grid = document.getElementById("savedGrid");
+      if (!grid) return;
+      
+      const savedIds = JSON.parse(localStorage.getItem('nutriflow_saved_meals') || '[]');
+      grid.innerHTML = "";
+      
+      if (savedIds.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-state" style="grid-column: 1 / -1; padding-block:40px;">
+            <svg class="empty-state-svg" viewBox="0 0 24 24" style="width:60px; height:60px; color:rgba(255,255,255,0.06);">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+            <h4 style="font-size:1.8rem; margin-bottom:6px;">No saved meals</h4>
+            <p>Go to the <a href="meal-discovery.html" style="color:var(--green); text-decoration:underline;">Meal Discovery page</a> to add your favorite recipes to this collection.</p>
+          </div>
+        `;
+        return;
+      }
+      
+      savedIds.forEach(id => {
+        const meal = mealsData.find(m => m.id === id);
+        if (!meal) return;
+        
+        const card = document.createElement("div");
+        card.className = "saved-card-h";
+        card.innerHTML = `
+          <div class="saved-img-h">
+            <img src="${meal.img}" alt="${meal.name}">
+          </div>
+          <div class="saved-body-h">
+            <div>
+              <h3 class="saved-name-h">${meal.name}</h3>
+              <p class="saved-kcal-h">${meal.k} kcal &middot; P ${meal.p}g</p>
+            </div>
+            <div class="saved-actions-h">
+              <button class="btn-qv" style="padding: 4px 10px; font-size:1.1rem;" onclick="addMealToPlan(${meal.id})">Add to plan</button>
+              <button class="btn-rem-h" onclick="removeSavedMeal(${meal.id}, this)">Remove</button>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function removeSavedMeal(id, btn) {
+      const savedIds = JSON.parse(localStorage.getItem('nutriflow_saved_meals') || '[]');
+      const idx = savedIds.indexOf(id);
+      if (idx !== -1) {
+        savedIds.splice(idx, 1);
+        localStorage.setItem('nutriflow_saved_meals', JSON.stringify(savedIds));
+      }
+      
+      const card = btn.closest(".saved-card-h");
+      if (card) {
+        card.style.opacity = "0";
+        card.style.transform = "scale(0.9)";
+        setTimeout(() => {
+          card.remove();
+          renderSavedMeals();
+          if (typeof showToast === 'function') showToast("Removed meal from favorites.");
+        }, 300);
+      }
+    }
+
+    function addMealToPlan(id) {
+      if (typeof showToast === 'function') showToast("Meal added to your dashboard plan! Check Overview.");
+    }
+  </script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="./assets/js/global.js"></script>
+  <script type="module" src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.esm.js"></script>
+  <script nomodule src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.js"></script>
+
+</body>
+</html>

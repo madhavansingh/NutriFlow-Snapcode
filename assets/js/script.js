@@ -10,10 +10,18 @@
 
 const preloader = document.querySelector("[data-preaload]");
 
-window.addEventListener("load", function () {
-  preloader.classList.add("loaded");
-  document.body.classList.add("loaded");
-});
+if (preloader) {
+  const removePreloader = function () {
+    preloader.classList.add("loaded");
+    document.body.classList.add("loaded");
+  };
+
+  // Remove preloader when page is fully loaded
+  window.addEventListener("load", removePreloader);
+
+  // Fallback: Force remove preloader after 1.5 seconds to ensure great UX
+  setTimeout(removePreloader, 1500);
+}
 
 
 

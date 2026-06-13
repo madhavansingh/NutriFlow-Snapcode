@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — NutriFlow · Nutrition &amp; Wellness</title>
+  <meta name="description" content="Your personal NutriFlow nutrition dashboard — track daily macros, AI coaching, meal plans and weekly progress.">
+  <link rel="shortcut icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Forum&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/css/global.css">
+  <style>
+    /* ============================================================
+       DESIGN TOKENS — Inherit exact NutriFlow landing-page DNA.
+       html { font-size: 10px } matches style.css, so 1rem = 10px.
+       ============================================================ */
+    :root {
+      --gold:      hsl(38, 61%, 73%);
+      --silver:    hsla(0, 0%, 78%, 1);
+      --bg1:       hsla(210, 4%, 9%,  1);
+      --bg2:       hsla(210, 4%, 11%, 1);
+      --white:     hsla(0, 0%, 100%, 1);
+      --wa20:      hsla(0, 0%, 100%, 0.2);
+      --wa10:      hsla(0, 0%, 100%, 0.1);
+      --wa06:      hsla(0, 0%, 100%, 0.06);
+      --green:     #10B981;
+      --green-d:   #059669;
+      --green-gl:  rgba(16,185,129,0.15);
+      --prot:      #93C5FD;
+      --carb:      #FCD34D;
+      --fat:       #FCA5A5;
+      --water:     #67E8F9;
+      --fd:        'Forum', cursive;
+      --fb:        'DM Sans', sans-serif;
+      --r:         12px;
+      --rs:        8px;
+      --t:         250ms ease;
+      --sh:        0 8px 32px rgba(0,0,0,.45);
+      --shg:       0 6px 24px rgba(16,185,129,.25);
+    }
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    html{font-size:10px;scroll-behavior:smooth}
+    body{background:var(--bg1);color:var(--white);font-family:var(--fb);font-size:1.4rem;line-height:1.6;min-height:100vh}
+    img{display:block;max-width:100%;height:auto}
+    a{color:inherit;text-decoration:none}
+    ul{list-style:none}
+    button{cursor:pointer;border:none;background:none;font-family:inherit}
+
+    .wrap{width:100%;max-width:1300px;margin-inline:auto;padding-inline:24px}
+    .gap{padding-block:60px}
+
+    /* Typography */
+    .eyebrow{font-size:1.2rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);display:block;margin-bottom:6px}
+    .stitle{font-family:var(--fd);font-size:clamp(2.4rem,3.5vw,3.4rem);color:var(--white);line-height:1.2}
+
+    /* Buttons */
+    .bp{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--green);color:#000;font-family:var(--fb);font-size:1.2rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;padding:11px 22px;border-radius:var(--rs);border:1px solid var(--green);transition:all var(--t)}
+    .bp:hover{background:var(--green-d);box-shadow:var(--shg);transform:translateY(-2px)}
+    .bg{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:transparent;color:var(--green);font-family:var(--fb);font-size:1.2rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;padding:10px 20px;border-radius:var(--rs);border:1px solid var(--green);transition:all var(--t)}
+    .bg:hover{background:var(--green-gl);transform:translateY(-2px)}
+
+    /* Macro pills */
+    .mp{display:inline-block;font-size:1.1rem;font-weight:700;padding:2px 9px;border-radius:20px}
+    .mp.k{background:var(--green);color:#000}
+    .mp.p{background:var(--prot);color:#1e3a5f}
+    .mp.c{background:var(--carb);color:#5c3a00}
+    .mp.f{background:var(--fat);color:#7f1d1d}
+    .mpr{display:flex;flex-wrap:wrap;gap:5px}
+
+    /* Progress bars */
+    .pt{background:var(--wa06);border-radius:99px;height:6px;overflow:hidden;margin-top:10px}
+    .pf{height:100%;border-radius:99px;width:0;transition:width 1.3s cubic-bezier(.4,0,.2,1)}
+    .pg{background:linear-gradient(90deg,var(--green-d),var(--green))}
+    .pb{background:linear-gradient(90deg,#3B82F6,var(--prot))}
+    .pa{background:linear-gradient(90deg,#D97706,var(--carb))}
+    .pr{background:linear-gradient(90deg,#DC2626,var(--fat))}
+    .pc{background:linear-gradient(90deg,#0891B2,var(--water))}
+
+    /* Scroll reveal — same pattern as landing page */
+    .fu{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease}
+    .fu.vis{opacity:1;transform:translateY(0)}
+    .stg>.fu:nth-child(1){transition-delay:.00s}
+    .stg>.fu:nth-child(2){transition-delay:.08s}
+    .stg>.fu:nth-child(3){transition-delay:.16s}
+    .stg>.fu:nth-child(4){transition-delay:.24s}
+    .stg>.fu:nth-child(5){transition-delay:.32s}
+
+    /* Section header row */
+    .sr{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:28px;flex-wrap:wrap}
+
+    /* ============================================================ HEADER */
+    .dh{position:sticky;top:0;z-index:200;background:rgba(14,15,17,.93);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--wa10);padding-block:14px}
+    .dh .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .dlogo img{height:40px;width:auto}
+    .dnav{display:flex;align-items:center;gap:2px}
+    .dnav a{font-size:1.35rem;font-weight:500;color:var(--silver);padding:8px 14px;border-radius:var(--rs);transition:all var(--t)}
+    .dnav a:hover{color:var(--white);background:var(--wa06)}
+    .dnav a.act{color:var(--green);background:var(--green-gl)}
+    .dur{display:flex;align-items:center;gap:12px}
+    .schip{display:inline-flex;align-items:center;gap:5px;background:rgba(205,167,105,.15);border:1px solid rgba(205,167,105,.4);border-radius:99px;padding:5px 13px;font-size:1.2rem;font-weight:700;color:var(--gold);white-space:nowrap}
+    .uav{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--gold));display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:700;color:#000;border:2px solid var(--green);flex-shrink:0;cursor:pointer;transition:box-shadow var(--t)}
+    .uav:hover{box-shadow:var(--shg)}
+    .ham{display:none;flex-direction:column;gap:5px;padding:6px 4px}
+    .ham span{display:block;width:22px;height:2px;background:var(--white);border-radius:2px}
+
+    /* ============================================================ 1. WELCOME */
+    .wcard{display:grid;grid-template-columns:1fr auto;gap:40px;align-items:center;background:linear-gradient(135deg,#162720 0%,#1a1f1a 55%,var(--bg1) 100%);border:1px solid rgba(16,185,129,.22);border-radius:16px;padding:40px 44px;position:relative;overflow:hidden;transition:transform var(--t),border-color var(--t),box-shadow var(--t)}
+    .wcard:hover{transform:translateY(-2px);border-color:rgba(16,185,129,.45);box-shadow:0 12px 32px rgba(16,185,129,.12)}
+    .wcard::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 80% at 85% 50%,rgba(16,185,129,.07),transparent);pointer-events:none}
+    .wey{font-size:1.2rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--green);margin-bottom:8px}
+    .wname{font-family:var(--fd);font-size:clamp(3rem,4.5vw,4.8rem);color:var(--white);line-height:1.1;margin-bottom:16px}
+    .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
+    .chip{display:inline-flex;align-items:center;gap:7px;background:var(--wa06);border:1px solid var(--wa10);border-radius:99px;padding:5px 14px;font-size:1.25rem;color:var(--silver);font-weight:500}
+    .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+    .wstats{display:flex;gap:32px;flex-wrap:wrap}
+    .wsn{font-family:var(--fd);font-size:3.2rem;color:var(--white);line-height:1;margin-bottom:3px}
+    .wsn em{color:var(--green);font-style:normal}
+    .wsl{font-size:1.15rem;color:var(--silver)}
+    /* Ring */
+    .rw{display:flex;flex-direction:column;align-items:center;gap:10px;flex-shrink:0;position:relative;z-index:1}
+    .rc{position:relative;width:168px;height:168px}
+    .rsvg{width:100%;height:100%;transform:rotate(-90deg)}
+    .rtr{fill:none;stroke:rgba(255,255,255,.07);stroke-width:10}
+    .rfil{fill:none;stroke:url(#rg);stroke-width:10;stroke-linecap:round;stroke-dasharray:439.82;stroke-dashoffset:439.82;transition:stroke-dashoffset 1.5s cubic-bezier(.4,0,.2,1)}
+    .ri{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+    .rpct{font-family:var(--fd);font-size:3.6rem;color:var(--white);line-height:1}
+    .rsub{font-size:1.15rem;color:var(--silver);margin-top:3px}
+    .rcap{font-size:1.2rem;color:var(--silver);text-align:center}
+
+    /* ============================================================ 2. NUTRITION GRID */
+    .ng{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+    .nc{background:var(--bg2);border:1px solid var(--wa10);border-radius:var(--r);padding:20px 18px;transition:transform var(--t),border-color var(--t),box-shadow var(--t)}
+    .nc:hover{transform:translateY(-4px);border-color:rgba(16,185,129,.35);box-shadow:0 12px 32px rgba(16,185,129,.12)}
+    .ni{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:2rem;margin-bottom:14px}
+    .ni.g{background:rgba(16,185,129,.12)} .ni.b{background:rgba(147,197,253,.12)} .ni.a{background:rgba(252,211,77,.12)} .ni.r{background:rgba(252,165,165,.12)} .ni.cy{background:rgba(103,232,249,.12)}
+    .nl{font-size:1.1rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--silver);margin-bottom:4px}
+    .nv{font-family:var(--fd);font-size:2.4rem;line-height:1.1;margin-bottom:2px}
+    .nt{font-size:1.15rem;color:var(--silver);display:flex;justify-content:space-between}
+    .np{font-weight:700;font-size:1.2rem}
+
+    /* ============================================================ 3. MEAL PLAN */
+    .mg{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+    .mc{background:var(--bg2);border:1px solid var(--wa10);border-radius:var(--r);overflow:hidden;transition:transform var(--t),border-color var(--t),box-shadow var(--t)}
+    .mc:hover{transform:translateY(-5px);border-color:rgba(16,185,129,.35);box-shadow:0 12px 32px rgba(16,185,129,.12)}
+    .ma{height:4px}
+    .ma.bf{background:linear-gradient(90deg,#D97706,#FCD34D)}
+    .ma.lu{background:linear-gradient(90deg,var(--green-d),var(--green))}
+    .ma.di{background:linear-gradient(90deg,#5B21B6,#818CF8)}
+    .ma.sn{background:linear-gradient(90deg,#BE185D,#F9A8D4)}
+    .mb{padding:20px}
+    .mt{font-size:1.1rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;margin-bottom:8px}
+    .mt.bf{color:#FBBF24} .mt.lu{color:var(--green)} .mt.di{color:#818CF8} .mt.sn{color:#F472B6}
+    .mn{font-family:var(--fd);font-size:1.9rem;color:var(--white);line-height:1.2;margin-bottom:12px}
+    .mm{margin-bottom:12px}
+    .mnote{font-size:1.2rem;color:var(--silver);line-height:1.55;border-top:1px solid var(--wa10);padding-top:10px}
+    .ms{display:inline-flex;align-items:center;gap:5px;font-size:1.1rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-top:10px}
+    .ms::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+    .ms.log{color:var(--green)} .ms.up{color:var(--silver)}
+
+    /* ============================================================ 4. TWO-COL */
+    .tc{display:grid;grid-template-columns:1.15fr 1fr;gap:20px}
+
+    /* AI Coach */
+    .aic{background:linear-gradient(145deg,#162720,var(--bg2));border:1px dashed rgba(16,185,129,.4);border-radius:var(--r);padding:28px;transition:all var(--t)}
+    .aic:hover{border-color:rgba(16,185,129,.8);box-shadow:0 12px 32px rgba(16,185,129,0.08)}
+    .aih{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+    .aiar{display:flex;align-items:center;gap:14px}
+    .aiav{width:52px;height:52px;border-radius:50%;border:2px solid var(--green);overflow:hidden;flex-shrink:0}
+    .aiav img{width:100%;height:100%;object-fit:cover}
+    .aim p:first-child{font-size:1.1rem;color:var(--gold);font-weight:700;letter-spacing:.18em;text-transform:uppercase;margin-bottom:2px}
+    .aim p:last-child{font-family:var(--fd);font-size:1.8rem;color:var(--white)}
+    .lb{display:flex;align-items:center;gap:6px;font-size:1.1rem;font-weight:700;color:var(--green);letter-spacing:.1em;text-transform:uppercase;background:rgba(16,185,129,.10);border:1px solid rgba(16,185,129,.3);padding:4px 12px;border-radius:99px}
+    .lb::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--green);animation:blk 1.5s ease-in-out infinite}
+    @keyframes blk{0%,100%{opacity:1}50%{opacity:.25}}
+    .aial{background:rgba(16,185,129,.07);border-left:3px solid var(--green);border-radius:0 var(--rs) var(--rs) 0;padding:14px 18px;margin-bottom:18px}
+    .aialt{font-family:var(--fd);font-size:1.8rem;color:var(--white);margin-bottom:5px}
+    .aialb{font-size:1.3rem;color:var(--silver);line-height:1.55}
+    .airb{background:var(--wa06);border:1px solid var(--wa10);border-radius:var(--rs);padding:16px 18px;margin-bottom:18px}
+    .aire{font-size:1.1rem;color:var(--gold);font-weight:700;letter-spacing:.18em;text-transform:uppercase;margin-bottom:5px}
+    .airm{font-family:var(--fd);font-size:2rem;color:var(--white);margin-bottom:10px}
+    .ait{font-size:1.3rem;color:var(--silver);line-height:1.6;margin-bottom:20px}
+    .ait strong{color:var(--white)}
+    .aiax{display:flex;gap:10px;flex-wrap:wrap}
+
+    /* Weekly card */
+    .wkc{background:var(--bg2);border:1px solid var(--wa10);border-radius:var(--r);padding:28px}
+    .wkt{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:26px}
+    .wkan{font-family:var(--fd);font-size:3rem;color:var(--green);line-height:1}
+    .wkal{font-size:1.15rem;color:var(--silver);margin-top:2px}
+    .bchart{display:flex;align-items:flex-end;gap:8px;height:120px;margin-bottom:14px}
+    .bcol{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%}
+    .btrk{flex:1;width:100%;background:var(--wa06);border-radius:4px;display:flex;align-items:flex-end;overflow:hidden}
+    .bfill{width:100%;border-radius:4px;height:0;transition:height 1.3s cubic-bezier(.4,0,.2,1)}
+    .bfill.past{background:rgba(16,185,129,.32)}
+    .bfill.today{background:linear-gradient(to top,var(--green-d),var(--green))}
+    .bday{font-size:1.1rem;color:var(--silver);font-weight:500}
+    .bday.today{color:var(--green);font-weight:700}
+    .wks{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;border-top:1px solid var(--wa10);padding-top:16px}
+    .wksv{text-align:center}
+    .wksn{font-family:var(--fd);font-size:2rem;color:var(--white);line-height:1}
+    .wksl{font-size:1.1rem;color:var(--silver);margin-top:3px}
+
+    /* ============================================================ 5. REC MEALS */
+    .recg{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+    .recc{background:var(--bg2);border:1px solid var(--wa10);border-radius:var(--r);overflow:hidden;transition:transform var(--t),box-shadow var(--t)}
+    .recc:hover{transform:translateY(-6px);box-shadow:var(--shg)}
+    .reci{height:188px;overflow:hidden;position:relative}
+    .reci img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+    .recc:hover .reci img{transform:scale(1.07)}
+    .rtag{position:absolute;top:12px;left:12px;background:rgba(14,15,17,.88);backdrop-filter:blur(6px);border:1px solid var(--green);border-radius:99px;padding:3px 11px;font-size:1.1rem;font-weight:700;color:var(--green)}
+    .rsco{position:absolute;top:12px;right:12px;background:var(--green);color:#000;border-radius:99px;padding:3px 10px;font-size:1.1rem;font-weight:700}
+    .recb{padding:18px}
+    .recn{font-family:var(--fd);font-size:1.9rem;color:var(--white);margin-bottom:8px}
+    .reck{font-size:1.25rem;color:var(--silver);margin-bottom:10px}
+    .reck strong{color:var(--green);font-family:var(--fd);font-size:1.7rem}
+
+    /* ============================================================ 6. HABITS */
+    .hg{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+    .hc{background:var(--bg2);border:1px solid var(--wa10);border-radius:var(--r);padding:26px 20px;text-align:center;transition:transform var(--t),box-shadow var(--t)}
+    .hc:hover{transform:translateY(-4px);box-shadow:var(--sh)}
+    .hrw{position:relative;width:94px;height:94px;margin:0 auto 14px}
+    .hsvg{width:100%;height:100%;transform:rotate(-90deg)}
+    .hrb{fill:none;stroke:var(--wa06);stroke-width:8}
+    .hrf{fill:none;stroke-width:8;stroke-linecap:round;stroke-dasharray:251.33;stroke-dashoffset:251.33;transition:stroke-dashoffset 1.3s cubic-bezier(.4,0,.2,1)}
+    .hico{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:2.4rem}
+    .hn{font-family:var(--fd);font-size:1.8rem;color:var(--white);margin-bottom:4px}
+    .hd{font-size:1.2rem;color:var(--silver)}
+    .hd strong{color:var(--white)}
+
+    /* ============================================================ FOOTER */
+    .df{border-top:1px solid var(--wa10);padding-block:22px;text-align:center;margin-top:20px}
+    .df p{font-size:1.3rem;color:var(--silver)}
+    .df a{color:var(--green)}
+    .df a:hover{text-decoration:underline}
+
+    /* ============================================================ RESPONSIVE */
+    @media(max-width:1100px){.ng{grid-template-columns:repeat(3,1fr)}.mg{grid-template-columns:repeat(2,1fr)}.tc{grid-template-columns:1fr}}
+    @media(max-width:900px){.recg{grid-template-columns:repeat(2,1fr)}.wcard{grid-template-columns:1fr;text-align:center}.rw{display:none}.chips{justify-content:center}.wstats{justify-content:center}}
+    @media(max-width:768px){.ng{grid-template-columns:repeat(2,1fr)}.dnav{display:none}.ham{display:flex}.schip{display:none}.sr{flex-direction:column;align-items:flex-start;gap:12px}}
+    @media(max-width:600px){.mg{grid-template-columns:1fr}.recg{grid-template-columns:1fr}.hg{grid-template-columns:repeat(2,1fr)}.wcard{padding:28px 24px}}
+    @media(max-width:400px){.ng{grid-template-columns:1fr 1fr}}
+  </style>
+</head>
+<body id="dash-top">
+
+  <!-- HEADER -->
+  <header class="dh" role="banner">
+    <div class="wrap">
+      <a href="./index.html" class="dlogo" aria-label="NutriFlow Home">
+        <img src="./assets/images/logo.svg" width="140" height="44" alt="NutriFlow">
+      </a>
+      <nav class="dnav" aria-label="Dashboard navigation">
+        <a href="#overview" class="act">Overview</a>
+        <a href="#meals">Meals</a>
+        <a href="meal-discovery.html">Discover Meals</a>
+        <a href="profile.html">My Profile</a>
+        <a href="marketplace.html">Marketplace</a>
+        <a href="nutrition-intelligence.html">Intelligence</a>
+        <a href="#coach">AI Coach</a>
+        <a href="#progress">Progress</a>
+        <a href="./index.html">&#8592; Home</a>
+      </nav>
+      <div class="dur">
+        <div class="schip" id="streakChip" aria-label="23-day streak">&#128293; 23 Day Streak</div>
+        <a href="profile.html" class="uav" id="uav" title="Madhavan Singh" aria-label="User profile">M</a>
+        <button class="ham" aria-label="Open navigation"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ============================================================
+         1. WELCOME
+         ============================================================ -->
+    <section style="padding-block:40px 28px" id="overview" aria-label="Welcome and daily summary">
+      <div class="wrap">
+        <div class="wcard fu sk-loading">
+
+          <div>
+            <p class="wey">Day 23 of Your Journey</p>
+            <h1 class="wname" id="welcomeName">Welcome back,<br>Madhavan &#128075;</h1>
+
+            <div class="chips">
+              <span class="chip"><span class="dot" style="background:var(--green)"></span><span id="goalLabel">Goal: Muscle Gain</span></span>
+              <span class="chip"><span class="dot" style="background:var(--gold)"></span><span id="planLabel">Plan: High Protein &middot; 3,000 kcal</span></span>
+              <span class="chip"><span class="dot" style="background:var(--water)"></span>Week 4 Active</span>
+            </div>
+
+            <div class="wstats">
+              <div>
+                <div class="wsn" id="sStr">0 <em>days</em></div>
+                <div class="wsl">Current Streak</div>
+              </div>
+              <div>
+                <div class="wsn" id="sMl">0 <em>meals</em></div>
+                <div class="wsl">Logged This Week</div>
+              </div>
+              <div>
+                <div class="wsn" id="sGl">0<em>%</em></div>
+                <div class="wsl">Avg. Goal Completion</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rw sk-loading" aria-label="Daily goal 72% complete">
+            <div class="rc">
+              <svg class="rsvg" viewBox="0 0 160 160" aria-hidden="true">
+                <defs>
+                  <linearGradient id="rg" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#059669"/>
+                    <stop offset="100%" stop-color="#34D399"/>
+                  </linearGradient>
+                </defs>
+                <circle class="rtr" cx="80" cy="80" r="70"/>
+                <circle class="rfil" cx="80" cy="80" r="70" id="dRing"/>
+              </svg>
+              <div class="ri">
+                <div class="rpct" id="rPct">0%</div>
+                <div class="rsub">Daily Goal</div>
+              </div>
+            </div>
+            <p class="rcap" id="kcalConsumedText">2,160 / 3,000 kcal consumed</p>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ============================================================
+         2. DAILY NUTRITION OVERVIEW
+         ============================================================ -->
+    <section class="gap" id="overview-nut" aria-label="Daily nutrition overview">
+      <div class="wrap">
+
+        <div class="sr fu">
+          <div><span class="eyebrow">Today's Intake</span><h2 class="stitle">Daily Nutrition Overview</h2></div>
+          <button class="bg" onclick="alert('Meal logging coming soon!')">+ Log a Meal</button>
+        </div>
+
+        <div class="ng stg">
+
+          <div class="nc fu sk-loading">
+            <div class="ni g">&#128293;</div>
+            <p class="nl">Calories</p>
+            <p class="nv" style="color:var(--green)" id="cVal">0</p>
+            <div class="nt"><span id="cTarget">of 3,000 kcal</span><span class="np" style="color:var(--green)" id="cPctText">72%</span></div>
+            <div class="pt"><div class="pf pg" data-w="72" id="cBar"></div></div>
+          </div>
+
+          <div class="nc fu sk-loading">
+            <div class="ni b">&#128170;</div>
+            <p class="nl">Protein</p>
+            <p class="nv" style="color:var(--prot)" id="pVal">0g</p>
+            <div class="nt"><span id="pTarget">of 180g target</span><span class="np" style="color:var(--prot)" id="pPctText">82%</span></div>
+            <div class="pt"><div class="pf pb" data-w="82" id="pBar"></div></div>
+          </div>
+
+          <div class="nc fu sk-loading">
+            <div class="ni a">&#127806;</div>
+            <p class="nl">Carbs</p>
+            <p class="nv" style="color:var(--carb)" id="cbVal">0g</p>
+            <div class="nt"><span id="cbTarget">of 300g target</span><span class="np" style="color:var(--carb)" id="cbPctText">73%</span></div>
+            <div class="pt"><div class="pf pa" data-w="73" id="cbBar"></div></div>
+          </div>
+
+          <div class="nc fu sk-loading">
+            <div class="ni r">&#129361;</div>
+            <p class="nl">Fats</p>
+            <p class="nv" style="color:var(--fat)" id="fVal">0g</p>
+            <div class="nt"><span id="fTarget">of 70g target</span><span class="np" style="color:var(--fat)" id="fPctText">77%</span></div>
+            <div class="pt"><div class="pf pr" data-w="77" id="fBar"></div></div>
+          </div>
+
+          <div class="nc fu sk-loading">
+            <div class="ni cy">&#128167;</div>
+            <p class="nl">Water</p>
+            <p class="nv" style="color:var(--water)" id="wVal">0L</p>
+            <div class="nt"><span id="wTarget">of 3.5L target</span><span class="np" style="color:var(--water)" id="wPctText">60%</span></div>
+            <div class="pt"><div class="pf pc" data-w="60" id="wBar"></div></div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ============================================================
+         3. TODAY'S MEAL PLAN
+         ============================================================ -->
+    <section class="gap" id="meals" aria-label="Today's meal plan">
+      <div class="wrap">
+
+        <div class="sr fu">
+          <div><span class="eyebrow">Daily Schedule</span><h2 class="stitle">Today's Meal Plan</h2></div>
+          <button class="bg" onclick="alert('Plan editing coming soon!')">Edit Plan</button>
+        </div>
+
+        <div class="mg stg">
+
+          <div class="mc fu">
+            <div class="ma bf"></div>
+            <div class="mb">
+              <p class="mt bf">Breakfast &nbsp;&middot;&nbsp; 7:30 AM</p>
+              <h3 class="mn" id="mealBfName">Protein Oats Bowl</h3>
+              <div class="mm mpr" id="mealBfMacros"><span class="mp k">380 kcal</span><span class="mp p">P 25g</span><span class="mp c">C 50g</span><span class="mp f">F 6g</span></div>
+              <p class="mnote" id="mealBfNote">Organic oats with vanilla whey protein, fresh blueberries, chia seeds, and almond butter.</p>
+              <span class="ms log">Logged</span>
+            </div>
+          </div>
+
+          <div class="mc fu">
+            <div class="ma lu"></div>
+            <div class="mb">
+              <p class="mt lu">Lunch &nbsp;&middot;&nbsp; 1:00 PM</p>
+              <h3 class="mn" id="mealLuName">Masala Salmon &amp; Quinoa</h3>
+              <div class="mm mpr" id="mealLuMacros"><span class="mp k">540 kcal</span><span class="mp p">P 38g</span><span class="mp c">C 42g</span><span class="mp f">F 18g</span></div>
+              <p class="mnote" id="mealLuNote">Baked Atlantic salmon with spiced quinoa, sweet potato mash, and steamed asparagus.</p>
+              <span class="ms log">Logged</span>
+            </div>
+          </div>
+
+          <div class="mc fu">
+            <div class="ma di"></div>
+            <div class="mb">
+              <p class="mt di">Dinner &nbsp;&middot;&nbsp; 7:30 PM</p>
+              <h3 class="mn" id="mealDiName">Paneer Tikka Salad</h3>
+              <div class="mm mpr" id="mealDiMacros"><span class="mp k">390 kcal</span><span class="mp p">P 24g</span><span class="mp c">C 8g</span><span class="mp f">F 22g</span></div>
+              <p class="mnote" id="mealDiNote">Char-grilled low-fat paneer with basil-walnut pesto over baby spinach. Low carb.</p>
+              <span class="ms up">Upcoming</span>
+            </div>
+          </div>
+
+          <div class="mc fu">
+            <div class="ma sn"></div>
+            <div class="mb">
+              <p class="mt sn">Snack &nbsp;&middot;&nbsp; 4:00 PM</p>
+              <h3 class="mn" id="mealSnName">Greek Yogurt Bowl</h3>
+              <div class="mm mpr" id="mealSnMacros"><span class="mp k">180 kcal</span><span class="mp p">P 15g</span><span class="mp c">C 18g</span><span class="mp f">F 3g</span></div>
+              <p class="mnote" id="mealSnNote">Full-fat Greek yogurt with mixed berries, light honey drizzle, and pumpkin seeds.</p>
+              <span class="ms log">Logged</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ============================================================
+         4. AI COACH + WEEKLY PROGRESS
+         ============================================================ -->
+    <section class="gap" id="coach" aria-label="AI Coach and Weekly Progress">
+      <div class="wrap">
+        <div class="tc">
+
+          <!-- AI Coach -->
+          <div class="aic fu" role="region" aria-label="AI Nutrition Coach">
+            <div class="aih">
+              <div class="aiar">
+                <div class="aiav">
+                  <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=52&h=52&q=80" alt="AI Nutrition Coach" loading="lazy">
+                </div>
+                <div class="aim">
+                  <p>NutriFlow AI</p>
+                  <p>Your Nutrition Coach</p>
+                </div>
+              </div>
+              <div class="lb" aria-label="Live analysis active">Live</div>
+            </div>
+
+            <div class="aial" role="alert">
+              <h3 class="aialt" id="aiCoachAlertTitle">You are 18g below today's protein target.</h3>
+              <p class="aialb" id="aiCoachAlertBody">Based on your logged meals, protein is at 162g of 180g. A high-protein snack before dinner will close this gap and support overnight muscle repair.</p>
+            </div>
+
+            <div class="airb">
+              <p class="aire">Suggested Action</p>
+              <p class="airm" id="aiCoachSuggestTitle">Greek Yogurt Bowl with Almonds</p>
+              <div class="mpr" id="aiCoachSuggestMacros"><span class="mp k">180 kcal</span><span class="mp p">P 15g</span><span class="mp c">C 12g</span><span class="mp f">F 5g</span></div>
+            </div>
+
+            <p class="ait" id="aiCoachTip">&#128161; <strong>Coach tip:</strong> Spacing your protein evenly across 4 meals (~45g each) improves absorption by up to 30% compared to front-loading earlier in the day.</p>
+
+            <div class="aiax">
+              <button class="bp" onclick="alert('Greek Yogurt Bowl added to your 4 PM snack!')">+ Add to Plan</button>
+              <button class="bg" onclick="alert('Opening full nutrient analysis...')">Full Analysis</button>
+            </div>
+          </div>
+
+          <!-- Weekly Progress -->
+          <div class="wkc fu" id="progress" role="region" aria-label="Weekly calorie goal progress">
+            <div class="wkt">
+              <div><span class="eyebrow">This Week</span><h3 class="stitle" style="font-size:2.6rem">Weekly Progress</h3></div>
+              <div style="text-align:right"><div class="wkan">87%</div><div class="wkal">Avg. Goal</div></div>
+            </div>
+
+            <div class="bchart" role="img" aria-label="Daily calorie completion bar chart">
+              <div class="bcol"><div class="btrk"><div class="bfill past" id="bMon" data-h="85"></div></div><span class="bday">Mon</span></div>
+              <div class="bcol"><div class="btrk"><div class="bfill past" id="bTue" data-h="72"></div></div><span class="bday">Tue</span></div>
+              <div class="bcol"><div class="btrk"><div class="bfill past" id="bWed" data-h="90"></div></div><span class="bday">Wed</span></div>
+              <div class="bcol"><div class="btrk"><div class="bfill past" id="bThu" data-h="68"></div></div><span class="bday">Thu</span></div>
+              <div class="bcol"><div class="btrk"><div class="bfill past" id="bFri" data-h="82"></div></div><span class="bday">Fri</span></div>
+              <div class="bcol"><div class="btrk"><div class="bfill past" id="bSat" data-h="78"></div></div><span class="bday">Sat</span></div>
+              <div class="bcol"><div class="btrk"><div class="bfill today" id="bSun" data-h="72"></div></div><span class="bday today">Sun</span></div>
+            </div>
+
+            <div class="wks">
+              <div class="wksv"><div class="wksn" style="color:var(--green)">&#8722;0.6 kg</div><div class="wksl">Weight This Week</div></div>
+              <div class="wksv"><div class="wksn">2,420</div><div class="wksl">Avg. Daily kcal</div></div>
+              <div class="wksv"><div class="wksn">5 / 7</div><div class="wksl">Goal Days Hit</div></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ============================================================
+         5. RECOMMENDED MEALS
+         ============================================================ -->
+    <section class="gap" aria-label="Recommended meals">
+      <div class="wrap">
+
+        <div class="sr fu">
+          <div><span class="eyebrow">Personalised for Tonight</span><h2 class="stitle">Recommended Healthy Meals</h2></div>
+          <a href="./index.html#menu" class="bg">View All Meals</a>
+        </div>
+
+        <div class="recg stg">
+
+          <div class="recc fu">
+            <div class="reci">
+              <img src="https://images.unsplash.com/photo-1606787366850-de6330128bfc?auto=format&fit=crop&w=480&h=200&q=80" alt="Tandoori Herb Chicken Salad" loading="lazy">
+              <span class="rtag">High Protein</span>
+              <span class="rsco">&#11088; 9.2</span>
+            </div>
+            <div class="recb">
+              <h3 class="recn">Tandoori Herb Chicken Salad</h3>
+              <p class="reck"><strong>480</strong> kcal &nbsp;&middot;&nbsp; Post-Workout Recovery</p>
+              <div class="mpr" style="margin-bottom:14px"><span class="mp p">P 45g</span><span class="mp c">C 12g</span><span class="mp f">F 10g</span></div>
+              <button class="bp" style="width:100%" onclick="alert('Tandoori Salad added to dinner!')">+ Add to Tonight's Dinner</button>
+            </div>
+          </div>
+
+          <div class="recc fu">
+            <div class="reci">
+              <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=480&h=200&q=80" alt="Avocado Tofu Grain Bowl" loading="lazy">
+              <span class="rtag">Vegan</span>
+              <span class="rsco">&#11088; 8.7</span>
+            </div>
+            <div class="recb">
+              <h3 class="recn">Avocado Tofu Grain Bowl</h3>
+              <p class="reck"><strong>410</strong> kcal &nbsp;&middot;&nbsp; Clean Energy</p>
+              <div class="mpr" style="margin-bottom:14px"><span class="mp p">P 18g</span><span class="mp c">C 45g</span><span class="mp f">F 15g</span></div>
+              <button class="bp" style="width:100%" onclick="alert('Tofu Bowl added to dinner!')">+ Add to Tonight's Dinner</button>
+            </div>
+          </div>
+
+          <div class="recc fu">
+            <div class="reci">
+              <img src="https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&w=480&h=200&q=80" alt="Grilled Salmon Quinoa Bowl" loading="lazy">
+              <span class="rtag">Balanced</span>
+              <span class="rsco">&#11088; 9.5</span>
+            </div>
+            <div class="recb">
+              <h3 class="recn">Grilled Salmon Quinoa Bowl</h3>
+              <p class="reck"><strong>520</strong> kcal &nbsp;&middot;&nbsp; Omega-3 Rich</p>
+              <div class="mpr" style="margin-bottom:14px"><span class="mp p">P 42g</span><span class="mp c">C 35g</span><span class="mp f">F 18g</span></div>
+              <button class="bp" style="width:100%" onclick="alert('Salmon Bowl added to dinner!')">+ Add to Tonight's Dinner</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ============================================================
+         6. HABIT TRACKER
+         ============================================================ -->
+    <section class="gap" aria-label="Daily habit tracker">
+      <div class="wrap">
+
+        <div class="sr fu">
+          <div><span class="eyebrow">Daily Habits</span><h2 class="stitle">Today's Habit Tracker</h2></div>
+        </div>
+
+        <div class="hg stg">
+
+          <div class="hc fu" role="article" aria-label="Water: 5 of 8 glasses">
+            <div class="hrw">
+              <svg class="hsvg" viewBox="0 0 90 90" aria-hidden="true">
+                <circle class="hrb" cx="45" cy="45" r="40"/>
+                <circle class="hrf" cx="45" cy="45" r="40" id="hW" style="stroke:var(--water)"/>
+              </svg>
+              <div class="hico">&#128167;</div>
+            </div>
+            <h3 class="hn">Water</h3>
+            <p class="hd"><strong>5 / 8</strong> glasses today</p>
+          </div>
+
+          <div class="hc fu" role="article" aria-label="Workout: completed">
+            <div class="hrw">
+              <svg class="hsvg" viewBox="0 0 90 90" aria-hidden="true">
+                <circle class="hrb" cx="45" cy="45" r="40"/>
+                <circle class="hrf" cx="45" cy="45" r="40" id="hWo" style="stroke:var(--green)"/>
+              </svg>
+              <div class="hico">&#127947;</div>
+            </div>
+            <h3 class="hn">Workout</h3>
+            <p class="hd"><strong>Done</strong> &middot; Upper Body 45 min</p>
+          </div>
+
+          <div class="hc fu" role="article" aria-label="Sleep: 7.2 hours">
+            <div class="hrw">
+              <svg class="hsvg" viewBox="0 0 90 90" aria-hidden="true">
+                <circle class="hrb" cx="45" cy="45" r="40"/>
+                <circle class="hrf" cx="45" cy="45" r="40" id="hSl" style="stroke:var(--carb)"/>
+              </svg>
+              <div class="hico">&#127769;</div>
+            </div>
+            <h3 class="hn">Sleep</h3>
+            <p class="hd"><strong>7.2 hrs</strong> &middot; Last Night</p>
+          </div>
+
+          <div class="hc fu" role="article" aria-label="Healthy meals: 3 of 4 logged">
+            <div class="hrw">
+              <svg class="hsvg" viewBox="0 0 90 90" aria-hidden="true">
+                <circle class="hrb" cx="45" cy="45" r="40"/>
+                <circle class="hrf" cx="45" cy="45" r="40" id="hM" style="stroke:var(--gold)"/>
+              </svg>
+              <div class="hico">&#129345;</div>
+            </div>
+            <h3 class="hn">Healthy Meals</h3>
+            <p class="hd"><strong>3 / 4</strong> meals logged</p>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="df" role="contentinfo">
+    <div class="wrap">
+      <p>&copy; 2026 <a href="./index.html">NutriFlow</a> &nbsp;&middot;&nbsp;
+        <a href="./index.html">&#8592; Back to Landing Page</a> &nbsp;&middot;&nbsp;
+        <a href="./index.html#reservation">Update My Plan</a>
+      </p>
+    </div>
+  </footer>
+
+  <!-- ============================================================
+       SCRIPTS — Same IntersectionObserver pattern as landing page
+       ============================================================ -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+
+      // --- URL PARSING AND DYNAMIC REBRANDING ---
+      const mealsData = {
+        'weight-loss': {
+          goalText: "Weight Loss",
+          planText: "Low Carb · 1,800 kcal",
+          targetKcal: 1800, consumedKcal: 1350,
+          targetProtein: 140, consumedProtein: 115,
+          targetCarb: 160, consumedCarb: 120,
+          targetFat: 50, consumedFat: 38,
+          targetWater: 3.0, consumedWater: 2.2,
+          meals: {
+            bf: { name: "Egg White Toast", macros: { k: 320, p: 18, c: 25, f: 14 }, note: "Avocado, toasted sourdough, scrambled egg whites, cherry tomatoes, and microgreens." },
+            lu: { name: "Mediterranean Chickpea Salad", macros: { k: 320, p: 12, c: 40, f: 8 }, note: "Crisp cucumber, cherry tomatoes, chickpeas, olives, feta, and light lemon dressing." },
+            di: { name: "Zucchini Noodle Basil Pesto", macros: { k: 280, p: 10, c: 15, f: 22 }, note: "Fresh zucchini noodles tossed with basil-walnut pesto, cherry tomatoes, and pine nuts." },
+            sn: { name: "Greek Yogurt Bowl", macros: { k: 180, p: 15, c: 18, f: 3 }, note: "Low-fat Greek yogurt with blueberries, honey, and pumpkin seeds." }
+          },
+          coach: {
+            alertTitle: "You have exceeded your fat budget by 4g.",
+            alertBody: "Your fat intake is 54g of 50g. For weight loss, focus on leaner protein sources for your remaining meal (e.g. skinless chicken breast or egg whites) to stay within budget.",
+            suggestTitle: "Zucchini Noodle Basil Pesto (Light)",
+            suggestMacros: { k: 220, p: 8, c: 10, f: 16 },
+            tip: "Spacing your protein evenly across 4 meals (~45g each) improves absorption by up to 30% compared to front-loading earlier in the day."
+          }
+        },
+        'muscle-gain': {
+          goalText: "Muscle Gain",
+          planText: "High Protein · 3,000 kcal",
+          targetKcal: 3000, consumedKcal: 2160,
+          targetProtein: 180, consumedProtein: 148,
+          targetCarb: 300, consumedCarb: 220,
+          targetFat: 70, consumedFat: 54,
+          targetWater: 3.5, consumedWater: 2.1,
+          meals: {
+            bf: { name: "Protein Oats Bowl", macros: { k: 380, p: 25, c: 50, f: 6 }, note: "Organic oats with vanilla whey protein, fresh blueberries, chia seeds, and almond butter." },
+            lu: { name: "Masala Salmon & Quinoa", macros: { k: 540, p: 38, c: 42, f: 18 }, note: "Baked Atlantic salmon with spiced quinoa, sweet potato mash, and steamed asparagus." },
+            di: { name: "Paneer Tikka Salad", macros: { k: 390, p: 24, c: 8, f: 22 }, note: "Char-grilled low-fat paneer with basil-walnut pesto over baby spinach. Low carb." },
+            sn: { name: "Greek Yogurt Bowl", macros: { k: 180, p: 15, c: 18, f: 3 }, note: "Full-fat Greek yogurt with mixed berries, light honey drizzle, and pumpkin seeds." }
+          },
+          coach: {
+            alertTitle: "You are 18g below today's protein target.",
+            alertBody: "Based on your logged meals, protein is at 162g of 180g. A high-protein snack before dinner will close this gap and support overnight muscle repair.",
+            suggestTitle: "Greek Yogurt Bowl with Almonds",
+            suggestMacros: { k: 180, p: 15, c: 12, f: 5 },
+            tip: "Spacing your protein evenly across 4 meals (~45g each) improves absorption by up to 30% compared to front-loading earlier in the day."
+          }
+        },
+        'healthy-living': {
+          goalText: "Healthy Living",
+          planText: "Balanced Diet · 2,200 kcal",
+          targetKcal: 2200, consumedKcal: 1540,
+          targetProtein: 110, consumedProtein: 85,
+          targetCarb: 240, consumedCarb: 175,
+          targetFat: 60, consumedFat: 45,
+          targetWater: 3.0, consumedWater: 2.5,
+          meals: {
+            bf: { name: "Oatmeal Berry Protein Bowl", macros: { k: 380, p: 25, c: 50, f: 6 }, note: "Warm rolled oats cooked in almond milk, topped with organic mixed berries and flaxseeds." },
+            lu: { name: "Mediterranean Chickpea Salad", macros: { k: 320, p: 12, c: 40, f: 8 }, note: "Crisp cucumber, cherry tomatoes, chickpeas, olives, feta, and light lemon dressing." },
+            di: { name: "Avocado Tofu Grain Bowl", macros: { k: 410, p: 18, c: 45, f: 15 }, note: "Organic tofu, Hass avocado, brown rice, wild arugula, and toasted sesame dressing." },
+            sn: { name: "Mixed Nuts & Fruits", macros: { k: 150, p: 5, c: 15, f: 8 }, note: "A handful of raw almonds, walnuts, and dried organic cranberries." }
+          },
+          coach: {
+            alertTitle: "Great job! Your micronutrient scores are green today.",
+            alertBody: "You've met 100% of your daily Vitamin C and Magnesium requirements through your whole food choices. Keep up the high dietary diversity!",
+            suggestTitle: "Warm Chamomile Tea & Honey",
+            suggestMacros: { k: 60, p: 0, c: 15, f: 0 },
+            tip: "Prioritizing whole, single-ingredient foods ensures you get the natural fiber and micronutrients needed for gut health and daily energy."
+          }
+        },
+        'athletic-performance': {
+          goalText: "Athletic Performance",
+          planText: "Performance · 3,500 kcal",
+          targetKcal: 3500, consumedKcal: 2800,
+          targetProtein: 200, consumedProtein: 170,
+          targetCarb: 400, consumedCarb: 310,
+          targetFat: 80, consumedFat: 65,
+          targetWater: 3.5, consumedWater: 2.8,
+          meals: {
+            bf: { name: "High Protein Pancakes", macros: { k: 550, p: 35, c: 80, f: 8 }, note: "Whey protein pancakes served with sliced bananas, maple syrup, and pecan nuts." },
+            lu: { name: "Grilled Chicken & Quinoa", macros: { k: 480, p: 45, c: 30, f: 12 }, note: "Herb-grilled free-range chicken breast, organic quinoa, and grilled seasonal vegetables." },
+            di: { name: "Salmon Sweet Potato Mash", macros: { k: 540, p: 38, c: 42, f: 18 }, note: "Pan-seared wild salmon served with smooth sweet potato mash and roasted broccoli." },
+            sn: { name: "Whey Shake & Almonds", macros: { k: 350, p: 30, c: 20, f: 10 }, note: "Chocolate whey isolate shake blended with unsweetened almond milk and a side of raw almonds." }
+          },
+          coach: {
+            alertTitle: "Carb loading is on track for tomorrow's training.",
+            alertBody: "You've consumed 310g of 400g carbs. Ensure your dinner contains clean complex carbs (e.g. sweet potatoes or brown rice) to maximize glycogen stores.",
+            suggestTitle: "Sweet Potato Mash Extra Portion",
+            suggestMacros: { k: 150, p: 3, c: 35, f: 0 },
+            tip: "Consuming carbohydrates alongside protein post-workout speeds up glycogen resynthesis and muscle protein synthesis."
+          }
+        }
+      };
+
+      // Default values
+      let userName = "Madhavan";
+      let userGoal = "muscle-gain";
+
+      const storedUser = localStorage.getItem("nutriflow_user");
+      if (storedUser) {
+        const u = JSON.parse(storedUser);
+        userName = u.name || userName;
+        userGoal = u.goal || userGoal;
+      }
+
+      // Parse parameters from query string
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.has('name') && urlParams.get('name').trim() !== '') {
+        userName = urlParams.get('name').trim();
+      }
+      if (urlParams.has('goal')) {
+        userGoal = urlParams.get('goal');
+      }
+
+      const data = mealsData[userGoal] || mealsData['muscle-gain'];
+      const cPercent = Math.round((data.consumedKcal / data.targetKcal) * 100);
+      const pPercent = Math.round((data.consumedProtein / data.targetProtein) * 100);
+      const cbPercent = Math.round((data.consumedCarb / data.targetCarb) * 100);
+      const fPercent = Math.round((data.consumedFat / data.targetFat) * 100);
+      const wPercent = Math.round((data.consumedWater / data.targetWater) * 100);
+
+      // Update DOM elements with dynamic values
+      const welcomeName = document.getElementById('welcomeName');
+      if (welcomeName) {
+        welcomeName.innerHTML = `Welcome back,<br>${userName} &#128075;`;
+      }
+
+      const uav = document.getElementById('uav');
+      if (uav) {
+        uav.innerText = userName.charAt(0).toUpperCase();
+        uav.setAttribute('title', userName + ' Singh');
+      }
+
+      const goalLabel = document.getElementById('goalLabel');
+      if (goalLabel) goalLabel.innerText = `Goal: ${data.goalText}`;
+
+      const planLabel = document.getElementById('planLabel');
+      if (planLabel) planLabel.innerText = `Plan: ${data.planText}`;
+
+      const kcalConsumedText = document.getElementById('kcalConsumedText');
+      if (kcalConsumedText) {
+        kcalConsumedText.innerText = `${data.consumedKcal.toLocaleString()} / ${data.targetKcal.toLocaleString()} kcal consumed`;
+      }
+
+      // Update Targets
+      document.getElementById('cTarget').innerText = `of ${data.targetKcal.toLocaleString()} kcal`;
+      document.getElementById('pTarget').innerText = `of ${data.targetProtein}g target`;
+      document.getElementById('cbTarget').innerText = `of ${data.targetCarb}g target`;
+      document.getElementById('fTarget').innerText = `of ${data.targetFat}g target`;
+      document.getElementById('wTarget').innerText = `of ${data.targetWater}L target`;
+
+      // Update percentages text
+      document.getElementById('cPctText').innerText = `${cPercent}%`;
+      document.getElementById('pPctText').innerText = `${pPercent}%`;
+      document.getElementById('cbPctText').innerText = `${cbPercent}%`;
+      document.getElementById('fPctText').innerText = `${fPercent}%`;
+      document.getElementById('wPctText').innerText = `${wPercent}%`;
+
+      // Update progress bars widths attributes
+      document.getElementById('cBar').setAttribute('data-w', cPercent);
+      document.getElementById('pBar').setAttribute('data-w', pPercent);
+      document.getElementById('cbBar').setAttribute('data-w', cbPercent);
+      document.getElementById('fBar').setAttribute('data-w', fPercent);
+      document.getElementById('wBar').setAttribute('data-w', wPercent);
+
+      // Update Meal Plan cards DOM
+      document.getElementById('mealBfName').innerText = data.meals.bf.name;
+      document.getElementById('mealBfNote').innerText = data.meals.bf.note;
+      document.getElementById('mealBfMacros').innerHTML = `
+        <span class="mp k">${data.meals.bf.macros.k} kcal</span>
+        <span class="mp p">P ${data.meals.bf.macros.p}g</span>
+        <span class="mp c">C ${data.meals.bf.macros.c}g</span>
+        <span class="mp f">F ${data.meals.bf.macros.f}g</span>
+      `;
+
+      document.getElementById('mealLuName').innerText = data.meals.lu.name;
+      document.getElementById('mealLuNote').innerText = data.meals.lu.note;
+      document.getElementById('mealLuMacros').innerHTML = `
+        <span class="mp k">${data.meals.lu.macros.k} kcal</span>
+        <span class="mp p">P ${data.meals.lu.macros.p}g</span>
+        <span class="mp c">C ${data.meals.lu.macros.c}g</span>
+        <span class="mp f">F ${data.meals.lu.macros.f}g</span>
+      `;
+
+      document.getElementById('mealDiName').innerText = data.meals.di.name;
+      document.getElementById('mealDiNote').innerText = data.meals.di.note;
+      document.getElementById('mealDiMacros').innerHTML = `
+        <span class="mp k">${data.meals.di.macros.k} kcal</span>
+        <span class="mp p">P ${data.meals.di.macros.p}g</span>
+        <span class="mp c">C ${data.meals.di.macros.c}g</span>
+        <span class="mp f">F ${data.meals.di.macros.f}g</span>
+      `;
+
+      document.getElementById('mealSnName').innerText = data.meals.sn.name;
+      document.getElementById('mealSnNote').innerText = data.meals.sn.note;
+      document.getElementById('mealSnMacros').innerHTML = `
+        <span class="mp k">${data.meals.sn.macros.k} kcal</span>
+        <span class="mp p">P ${data.meals.sn.macros.p}g</span>
+        <span class="mp c">C ${data.meals.sn.macros.c}g</span>
+        <span class="mp f">F ${data.meals.sn.macros.f}g</span>
+      `;
+
+      // Update AI Coach alert, suggested action, and tip DOM
+      document.getElementById('aiCoachAlertTitle').innerText = data.coach.alertTitle;
+      document.getElementById('aiCoachAlertBody').innerText = data.coach.alertBody;
+      document.getElementById('aiCoachSuggestTitle').innerText = data.coach.suggestTitle;
+      document.getElementById('aiCoachSuggestMacros').innerHTML = `
+        <span class="mp k">${data.coach.suggestMacros.k} kcal</span>
+        <span class="mp p">P ${data.coach.suggestMacros.p}g</span>
+        <span class="mp c">C ${data.coach.suggestMacros.c}g</span>
+        <span class="mp f">F ${data.coach.suggestMacros.f}g</span>
+      `;
+      document.getElementById('aiCoachTip').innerHTML = `&#128161; <strong>Coach tip:</strong> ${data.coach.tip}`;
+
+
+      /* Scroll reveal */
+      const obs = new IntersectionObserver(es => {
+        es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('vis'); obs.unobserve(e.target); } });
+      }, { threshold: 0.07 });
+      document.querySelectorAll('.fu').forEach(el => obs.observe(el));
+
+      /* Count-up utility (ease-out cubic) */
+      function countUp(el, to, dur, fmt, decimal) {
+        if (!el) return;
+        const s = performance.now();
+        const tick = now => {
+          const prog = Math.min((now - s) / dur, 1);
+          const eased = 1 - Math.pow(1 - prog, 3);
+          const v = decimal ? parseFloat((to * eased).toFixed(1)) : Math.round(to * eased);
+          el.innerHTML = fmt(v);
+          if (prog < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }
+
+      /* Daily ring */
+      const C = 2 * Math.PI * 70; /* r=70 → 439.82 */
+      const ring = document.getElementById('dRing');
+      const rPct = document.getElementById('rPct');
+      ring.style.strokeDasharray = C;
+      ring.style.strokeDashoffset = C;
+
+      const wo = new IntersectionObserver(es => es.forEach(e => {
+        if (e.isIntersecting) {
+          setTimeout(() => {
+            ring.style.strokeDashoffset = C * (1 - (cPercent / 100));
+            countUp(rPct, cPercent, 1200, v => v + '%');
+          }, 300);
+          setTimeout(() => countUp(document.getElementById('sStr'), 23, 900,  v => v + ' <em>days</em>'),  200);
+          setTimeout(() => countUp(document.getElementById('sMl'),  18, 800,  v => v + ' <em>meals</em>'), 300);
+          setTimeout(() => countUp(document.getElementById('sGl'),  87, 1100, v => v + '<em>%</em>'),      350);
+          wo.disconnect();
+        }
+      }), { threshold: 0.1 });
+      const wcard = document.querySelector('.wcard');
+      if (wcard) wo.observe(wcard);
+
+      /* Nutrition bars + value counters */
+      const nuts = [
+        { bar: 'cBar',  val: 'cVal',  to: data.consumedKcal, fmt: v => v.toLocaleString() + ' kcal', w: cPercent },
+        { bar: 'pBar',  val: 'pVal',  to: data.consumedProtein,  fmt: v => v + 'g',   w: pPercent },
+        { bar: 'cbBar', val: 'cbVal', to: data.consumedCarb,  fmt: v => v + 'g',   w: cbPercent },
+        { bar: 'fBar',  val: 'fVal',  to: data.consumedFat,   fmt: v => v + 'g',   w: fPercent },
+        { bar: 'wBar',  val: 'wVal',  to: data.consumedWater,   fmt: v => v + 'L',   w: wPercent, dec: true },
+      ];
+      const no = new IntersectionObserver(es => es.forEach(e => {
+        if (e.isIntersecting) {
+          nuts.forEach((n, i) => setTimeout(() => {
+            const b = document.getElementById(n.bar); if (b) b.style.width = n.w + '%';
+            countUp(document.getElementById(n.val), n.to, 900, n.fmt, n.dec);
+          }, i * 80));
+          no.disconnect();
+        }
+      }), { threshold: 0.1 });
+      const ns = document.getElementById('overview-nut');
+      if (ns) no.observe(ns);
+
+      /* Weekly bar chart */
+      const days = ['bMon','bTue','bWed','bThu','bFri','bSat','bSun'];
+      const bo = new IntersectionObserver(es => es.forEach(e => {
+        if (e.isIntersecting) {
+          days.forEach((id, i) => setTimeout(() => {
+            const el = document.getElementById(id); if (el) el.style.height = el.getAttribute('data-h') + '%';
+          }, i * 60));
+          bo.disconnect();
+        }
+      }), { threshold: 0.1 });
+      const pr = document.getElementById('progress');
+      if (pr) bo.observe(pr);
+
+      /* Habit rings */
+      const HC = 2 * Math.PI * 40; /* r=40 → 251.33 */
+      const habits = [
+        { id: 'hW',  p: 0.625 }, /* 5/8 water      */
+        { id: 'hWo', p: 1.0   }, /* workout done   */
+        { id: 'hSl', p: 0.72  }, /* 7.2/10 sleep   */
+        { id: 'hM',  p: 0.75  }, /* 3/4 meals      */
+      ];
+      habits.forEach(h => {
+        const el = document.getElementById(h.id);
+        if (el) { el.style.strokeDasharray = HC; el.style.strokeDashoffset = HC; }
+      });
+      const ho = new IntersectionObserver(es => es.forEach(e => {
+        if (e.isIntersecting) {
+          habits.forEach((h, i) => setTimeout(() => {
+            const el = document.getElementById(h.id);
+            if (el) el.style.strokeDashoffset = HC * (1 - h.p);
+          }, i * 120));
+          ho.disconnect();
+        }
+      }), { threshold: 0.1 });
+      const hg = document.querySelector('.hg');
+      if (hg) ho.observe(hg);
+
+    });
+  </script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="./assets/js/global.js"></script>
+  <script type="module" src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.esm.js"></script>
+  <script nomodule src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.js"></script>
+
+</body>
+</html>

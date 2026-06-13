@@ -1,0 +1,1908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Diet Planner — NutriFlow</title>
+  <meta name="description" content="Generate a science-backed, macro-aligned meal plan tailored to your lifestyle, body metrics, and food preferences.">
+  <link rel="shortcut icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Forum&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/css/global.css">
+  
+  <style>
+    /* ============================================================
+       DESIGN SYSTEM & ACCENTS
+       ============================================================ */
+    :root {
+      --gold:      hsl(38, 61%, 73%);
+      --silver:    hsla(0, 0%, 78%, 1);
+      --bg1:       hsla(210, 4%, 9%,  1);
+      --bg2:       hsla(210, 4%, 11%, 1);
+      --white:     hsla(0, 0%, 100%, 1);
+      --wa20:      hsla(0, 0%, 100%, 0.2);
+      --wa10:      hsla(0, 0%, 100%, 0.1);
+      --wa06:      hsla(0, 0%, 100%, 0.06);
+      --green:     #10B981;
+      --green-d:   #059669;
+      --green-gl:  rgba(16,185,129,0.15);
+      --prot:      #93C5FD;
+      --carb:      #FCD34D;
+      --fat:       #FCA5A5;
+      --water:     #67E8F9;
+      --fd:        'Forum', cursive;
+      --fb:        'DM Sans', sans-serif;
+      --r:         12px;
+      --rs:        8px;
+      --t:         250ms ease;
+      --sh:        0 8px 32px rgba(0,0,0,.45);
+      --shg:       0 6px 24px rgba(16,185,129,.25);
+    }
+
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    html {
+      font-size: 10px;
+      scroll-behavior: smooth;
+    }
+    
+    body {
+      background: var(--bg1);
+      color: var(--white);
+      font-family: var(--fb);
+      font-size: 1.4rem;
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+    
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      outline: none;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 1200px;
+      margin-inline: auto;
+      padding-inline: 24px;
+    }
+    
+    .gap {
+      padding-block: 60px;
+    }
+
+    /* PRELOADER */
+    .preload {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100vh;
+      background-color: var(--bg1);
+      z-index: 1000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: opacity 500ms ease, visibility 500ms ease;
+    }
+    
+    .preload.loaded {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    
+    .circle-loader {
+      width: 50px;
+      height: 50px;
+      border: 3px solid var(--wa10);
+      border-top-color: var(--green);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* HEADER */
+    .dh {
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      background: rgba(14, 15, 17, 0.93);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--wa10);
+      padding-block: 14px;
+    }
+    
+    .dh .wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    
+    .dlogo img {
+      height: 40px;
+      width: auto;
+    }
+    
+    .dnav {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+    
+    .dnav a {
+      font-size: 1.35rem;
+      font-weight: 500;
+      color: var(--silver);
+      padding: 8px 14px;
+      border-radius: var(--rs);
+      transition: all var(--t);
+    }
+    
+    .dnav a:hover {
+      color: var(--white);
+      background: var(--wa06);
+    }
+    
+    .dnav a.act {
+      color: var(--green);
+      background: var(--green-gl);
+    }
+
+    .btn-cta {
+      background: var(--green);
+      color: #000;
+      font-weight: 700;
+      font-size: 1.2rem;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      padding: 10px 20px;
+      border-radius: var(--rs);
+      transition: all var(--t);
+    }
+    
+    .btn-cta:hover {
+      background: var(--green-d);
+      box-shadow: var(--shg);
+      transform: translateY(-1px);
+    }
+
+    /* WIZARD CONTAINER */
+    .wiz-container {
+      max-width: 800px;
+      margin: 40px auto;
+      background: var(--bg2);
+      border: 1px solid var(--wa10);
+      border-radius: var(--r);
+      padding: 40px;
+      box-shadow: var(--sh);
+      position: relative;
+    }
+
+    /* STEP INDICATOR */
+    .step-indicator {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 40px;
+      position: relative;
+    }
+    
+    .step-indicator::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: var(--wa10);
+      z-index: 1;
+      transform: translateY(-50%);
+    }
+    
+    .step-progress-bar {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      height: 2px;
+      background: var(--green);
+      z-index: 2;
+      transform: translateY(-50%);
+      transition: width 0.4s ease;
+      width: 0%;
+    }
+    
+    .step-node {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--bg2);
+      border: 2px solid var(--wa20);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      font-weight: 700;
+      z-index: 3;
+      transition: all 0.3s ease;
+      color: var(--silver);
+    }
+    
+    .step-node.active {
+      border-color: var(--green);
+      background: var(--bg1);
+      color: var(--green);
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.3);
+    }
+    
+    .step-node.done {
+      border-color: var(--green);
+      background: var(--green);
+      color: #000;
+    }
+
+    /* WIZARD PANELS */
+    .wiz-panel {
+      display: none;
+      animation: fadeIn 0.4s ease forwards;
+    }
+    
+    .wiz-panel.active {
+      display: block;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .wiz-panel h2 {
+      font-family: var(--fd);
+      font-size: clamp(2.4rem, 4vw, 3.2rem);
+      margin-bottom: 8px;
+      line-height: 1.2;
+    }
+    
+    .wiz-panel .subtitle {
+      font-size: 1.4rem;
+      color: var(--silver);
+      margin-bottom: 30px;
+    }
+
+    /* GOAL CARDS */
+    .goal-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    
+    @media (max-width: 600px) {
+      .goal-grid { grid-template-columns: 1fr; }
+    }
+    
+    .goal-card {
+      background: var(--bg1);
+      border: 1px solid var(--wa10);
+      border-radius: var(--rs);
+      padding: 24px;
+      cursor: pointer;
+      transition: all var(--t);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    
+    .goal-card:hover {
+      border-color: rgba(205, 167, 105, 0.4);
+      transform: translateY(-2px);
+    }
+    
+    .goal-card.selected {
+      border-color: var(--green);
+      background: rgba(16, 185, 129, 0.04);
+      box-shadow: var(--shg);
+    }
+    
+    .goal-card .icon {
+      font-size: 2.8rem;
+      color: var(--gold);
+    }
+    
+    .goal-card.selected .icon {
+      color: var(--green);
+    }
+    
+    .goal-card h3 {
+      font-family: var(--fd);
+      font-size: 2rem;
+    }
+    
+    .goal-card p {
+      font-size: 1.25rem;
+      color: var(--silver);
+      line-height: 1.5;
+    }
+
+    .goal-card .check {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid var(--wa20);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      color: transparent;
+      transition: all var(--t);
+    }
+    
+    .goal-card.selected .check {
+      background: var(--green);
+      border-color: var(--green);
+      color: #000;
+    }
+
+    /* PREMIUM FORM CONTROLS */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+    
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    
+    .form-group.full-width {
+      grid-column: 1 / -1;
+    }
+    
+    .form-group label {
+      font-size: 1.2rem;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: var(--gold);
+      font-weight: 700;
+    }
+    
+    .form-control {
+      background: var(--bg1);
+      border: 1px solid var(--wa10);
+      border-radius: var(--rs);
+      padding: 14px 18px;
+      font-size: 1.4rem;
+      color: var(--white);
+      transition: all var(--t);
+      width: 100%;
+    }
+    
+    .form-control:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.15);
+    }
+    
+    select.form-control {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23cda769' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 18px center;
+      background-size: 16px;
+      padding-right: 45px;
+    }
+
+    /* DIETARY CHIPS */
+    .chips-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    
+    @media (max-width: 768px) {
+      .chips-grid { grid-template-columns: 1fr 1fr; }
+    }
+    
+    .pref-card {
+      background: var(--bg1);
+      border: 1px solid var(--wa10);
+      border-radius: var(--rs);
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all var(--t);
+      font-weight: 500;
+    }
+    
+    .pref-card:hover {
+      border-color: var(--gold);
+    }
+    
+    .pref-card.selected {
+      border-color: var(--green);
+      background: var(--green-gl);
+      color: var(--white);
+    }
+
+    /* TAGS INPUT */
+    .tag-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: var(--bg1);
+      border: 1px solid var(--wa10);
+      border-radius: var(--rs);
+      padding: 12px;
+      min-height: 52px;
+    }
+    
+    .tag-bubble {
+      background: rgba(252, 165, 165, 0.1);
+      border: 1px solid rgba(252, 165, 165, 0.3);
+      color: var(--fat);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 1.2rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all var(--t);
+    }
+    
+    .tag-bubble:hover {
+      background: var(--fat);
+      color: #000;
+      border-color: var(--fat);
+    }
+    
+    .tag-bubble.inactive {
+      background: var(--wa06);
+      border-color: var(--wa10);
+      color: var(--silver);
+    }
+
+    /* WIZARD ACTIONS */
+    .wiz-actions {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 40px;
+      border-top: 1px solid var(--wa10);
+      padding-top: 24px;
+    }
+    
+    .btn-back {
+      border: 1px solid var(--wa20);
+      color: var(--silver);
+      font-weight: 700;
+      font-size: 1.2rem;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      padding: 12px 28px;
+      border-radius: var(--rs);
+      transition: all var(--t);
+    }
+    
+    .btn-back:hover {
+      color: var(--white);
+      border-color: var(--white);
+      background: var(--wa06);
+    }
+    
+    .btn-next {
+      background: var(--green);
+      color: #000;
+      font-weight: 700;
+      font-size: 1.2rem;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      padding: 12px 32px;
+      border-radius: var(--rs);
+      transition: all var(--t);
+      margin-left: auto;
+    }
+    
+    .btn-next:hover {
+      background: var(--green-d);
+      box-shadow: var(--shg);
+    }
+
+    /* ============================================================
+       AI GENERATION LOADING SCREEN
+       ============================================================ */
+    .ai-loader-screen {
+      display: none;
+      text-align: center;
+      padding: 60px 24px;
+      animation: fadeIn 0.4s ease forwards;
+      max-width: 600px;
+      margin: 40px auto;
+      background: var(--bg2);
+      border: 1px solid rgba(16, 185, 129, 0.22);
+      border-radius: var(--r);
+      box-shadow: var(--sh);
+    }
+    
+    .ai-loader-screen.active {
+      display: block;
+    }
+    
+    .ai-brain {
+      position: relative;
+      width: 120px;
+      height: 120px;
+      margin: 0 auto 30px;
+    }
+    
+    .brain-pulse {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--green-gl) 20%, transparent 70%);
+      animation: pulse-ring 2s infinite ease-in-out;
+    }
+    
+    .brain-icon {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 4.8rem;
+      color: var(--green);
+      filter: drop-shadow(0 0 10px var(--green));
+      animation: float 3s ease-in-out infinite;
+    }
+    
+    @keyframes pulse-ring {
+      0% { transform: scale(0.6); opacity: 0.8; }
+      100% { transform: scale(1.3); opacity: 0; }
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translate(-50%, -50%) translateY(0); }
+      50% { transform: translate(-50%, -50%) translateY(-8px); }
+    }
+    
+    .ai-loader-screen h3 {
+      font-family: var(--fd);
+      font-size: 2.8rem;
+      margin-bottom: 8px;
+    }
+    
+    .ai-loader-status {
+      font-size: 1.35rem;
+      color: var(--green);
+      margin-bottom: 24px;
+      font-weight: 500;
+      min-height: 20px;
+    }
+    
+    .progress-track {
+      width: 100%;
+      height: 4px;
+      background: var(--wa06);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--green-d), var(--green));
+      border-radius: 99px;
+      transition: width 0.1s linear;
+    }
+    
+    .ai-thinking-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: left;
+    }
+    
+    .thinking-card {
+      background: var(--bg1);
+      border: 1px solid var(--wa06);
+      border-radius: var(--rs);
+      padding: 12px 18px;
+      font-size: 1.25rem;
+      color: var(--silver);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      opacity: 0.4;
+      transform: translateY(5px);
+      transition: all 0.3s ease;
+    }
+    
+    .thinking-card.active {
+      opacity: 1;
+      border-color: var(--green-gl);
+      color: var(--white);
+      transform: translateY(0);
+    }
+    
+    .thinking-card .indicator {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--wa20);
+    }
+    
+    .thinking-card.active .indicator {
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      animation: blink 1s infinite alternate;
+    }
+    
+    @keyframes blink {
+      0% { opacity: 0.3; }
+      100% { opacity: 1; }
+    }
+
+    /* ============================================================
+       PLAN OUTPUT SECTION
+       ============================================================ */
+    .plan-output {
+      display: none;
+      animation: fadeIn 0.6s ease forwards;
+    }
+    
+    .plan-output.active {
+      display: block;
+    }
+    
+    .output-header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    
+    .output-header h1 {
+      font-family: var(--fd);
+      font-size: clamp(3rem, 5vw, 4.4rem);
+      margin-bottom: 12px;
+    }
+    
+    .output-chips {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    
+    .output-chip {
+      background: var(--wa06);
+      border: 1px solid var(--wa10);
+      padding: 5px 14px;
+      border-radius: 99px;
+      font-size: 1.2rem;
+      font-weight: 500;
+      color: var(--silver);
+    }
+
+    /* DAILY TARGETS */
+    .targets-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+      margin-bottom: 40px;
+    }
+    
+    @media (max-width: 900px) {
+      .targets-row { grid-template-columns: repeat(3, 1fr); }
+    }
+    
+    @media (max-width: 600px) {
+      .targets-row { grid-template-columns: repeat(2, 1fr); }
+    }
+    
+    .target-card {
+      background: var(--bg2);
+      border: 1px solid var(--wa10);
+      border-radius: var(--r);
+      padding: 20px 18px;
+      transition: all var(--t);
+    }
+    
+    .target-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--sh);
+    }
+    
+    .target-card .label {
+      font-size: 1.1rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: var(--silver);
+      margin-bottom: 6px;
+    }
+    
+    .target-card .val {
+      font-family: var(--fd);
+      font-size: 2.6rem;
+      line-height: 1.1;
+      margin-bottom: 4px;
+    }
+    
+    .target-card .sub {
+      font-size: 1.15rem;
+      color: var(--silver);
+      display: flex;
+      justify-content: space-between;
+    }
+    
+    .target-progress {
+      background: var(--wa06);
+      border-radius: 99px;
+      height: 5px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    
+    .target-fill {
+      height: 100%;
+      border-radius: 99px;
+      width: 0;
+      transition: width 1.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* MEAL PLAN CARDS */
+    .meals-header-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--wa10);
+      padding-bottom: 12px;
+    }
+    
+    .meals-header-row h2 {
+      font-family: var(--fd);
+      font-size: 2.8rem;
+    }
+    
+    .meal-plan-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+    
+    @media (max-width: 1100px) {
+      .meal-plan-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    
+    @media (max-width: 600px) {
+      .meal-plan-grid { grid-template-columns: 1fr; }
+    }
+    
+    .meal-card {
+      background: var(--bg2);
+      border: 1px solid var(--wa10);
+      border-radius: var(--r);
+      overflow: hidden;
+      transition: all var(--t);
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .meal-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--sh);
+      border-color: rgba(205, 167, 105, 0.3);
+    }
+    
+    .meal-img-wrapper {
+      height: 160px;
+      overflow: hidden;
+      position: relative;
+    }
+    
+    .meal-img-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+    
+    .meal-card:hover .meal-img-wrapper img {
+      transform: scale(1.06);
+    }
+    
+    .meal-score {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: var(--green);
+      color: #000;
+      border-radius: 99px;
+      padding: 3px 10px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+    
+    .meal-card-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+    }
+    
+    .meal-type {
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    
+    .meal-type.bf { color: #FBBF24; }
+    .meal-type.lu { color: var(--green); }
+    .meal-type.di { color: #818CF8; }
+    .meal-type.sn { color: #F472B6; }
+    
+    .meal-name {
+      font-family: var(--fd);
+      font-size: 2rem;
+      line-height: 1.2;
+      margin-bottom: 12px;
+      min-height: 48px;
+    }
+    
+    .meal-macros {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 14px;
+    }
+    
+    .mp-pill {
+      font-size: 1.05rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 20px;
+    }
+    
+    .mp-pill.k { background: var(--green-gl); color: var(--green); border: 1px solid rgba(16, 185, 129, 0.2); }
+    .mp-pill.p { background: rgba(147, 197, 253, 0.15); color: var(--prot); }
+    .mp-pill.c { background: rgba(252, 211, 77, 0.15); color: var(--carb); }
+    .mp-pill.f { background: rgba(252, 165, 165, 0.15); color: var(--fat); }
+    
+    .meal-desc {
+      font-size: 1.25rem;
+      color: var(--silver);
+      line-height: 1.5;
+      margin-bottom: 16px;
+      flex-grow: 1;
+    }
+    
+    .meal-swap-btn {
+      width: 100%;
+      border: 1px solid var(--wa10);
+      border-radius: var(--rs);
+      padding: 8px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold);
+      transition: all var(--t);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    
+    .meal-swap-btn:hover {
+      border-color: var(--gold);
+      background: var(--wa06);
+    }
+
+    /* COACH RECOMMENDATIONS */
+    .bottom-cols {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 20px;
+      margin-bottom: 40px;
+    }
+    
+    @media (max-width: 900px) {
+      .bottom-cols { grid-template-columns: 1fr; }
+    }
+    
+    .coach-card {
+      background: linear-gradient(145deg, #162720, var(--bg2));
+      border: 1px dashed rgba(16, 185, 129, 0.4);
+      border-radius: var(--r);
+      padding: 28px;
+    }
+    
+    .coach-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    
+    .coach-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px solid var(--green);
+      overflow: hidden;
+    }
+    
+    .coach-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    
+    .coach-info p:first-child {
+      font-size: 1.1rem;
+      color: var(--gold);
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+    
+    .coach-info p:last-child {
+      font-family: var(--fd);
+      font-size: 1.8rem;
+    }
+    
+    .coach-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    
+    .coach-rec-item {
+      background: rgba(16, 185, 129, 0.05);
+      border-left: 3px solid var(--green);
+      padding: 12px 16px;
+      border-radius: 0 var(--rs) var(--rs) 0;
+      font-size: 1.3rem;
+      line-height: 1.5;
+    }
+    
+    .coach-rec-item strong {
+      color: var(--white);
+    }
+    
+    .action-card {
+      background: var(--bg2);
+      border: 1px solid var(--wa10);
+      border-radius: var(--r);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      gap: 20px;
+    }
+    
+    .action-card h3 {
+      font-family: var(--fd);
+      font-size: 2.4rem;
+    }
+    
+    .action-card p {
+      font-size: 1.35rem;
+      color: var(--silver);
+      max-width: 320px;
+    }
+    
+    .action-btns {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+    }
+    
+    .action-btns button, .action-btns a {
+      flex: 1;
+      text-align: center;
+    }
+
+    /* FOOTER */
+    .df {
+      border-top: 1px solid var(--wa10);
+      padding-block: 22px;
+      text-align: center;
+      margin-top: 60px;
+    }
+    
+    .df p {
+      font-size: 1.3rem;
+      color: var(--silver);
+    }
+    
+    .df a {
+      color: var(--green);
+    }
+    
+    .df a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body id="dash-top">
+
+  <!-- PRELOADER -->
+  <div class="preload" data-preaload>
+    <div class="circle-loader"></div>
+  </div>
+
+  <!-- HEADER -->
+  <header class="dh" role="banner">
+    <div class="wrap">
+      <a href="./index.html" class="dlogo" aria-label="NutriFlow Home">
+        <img src="./assets/images/logo.svg" width="140" height="44" alt="NutriFlow">
+      </a>
+      <nav class="dnav" aria-label="Planner navigation">
+        <a href="./index.html">Home</a>
+        <a href="./dashboard.html">Dashboard</a>
+        <a href="meal-discovery.html">Discover Meals</a>
+        <a href="./planner.html" class="act">AI Planner</a>
+        <a href="marketplace.html">Marketplace</a>
+        <a href="nutrition-intelligence.html">Intelligence</a>
+        <a href="profile.html">My Profile</a>
+      </nav>
+      <div>
+        <a href="./dashboard.html" class="btn-cta">My Dashboard</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      
+      <!-- ============================================================
+           AI DIET PLANNER WIZARD FLOW
+           ============================================================ -->
+      <section class="gap" id="wizard-section" aria-label="AI Planner Wizard">
+        
+        <div class="wiz-container" id="plannerWizard">
+          
+          <!-- Step node progress bar -->
+          <div class="step-indicator">
+            <div class="step-progress-bar" id="progressBar"></div>
+            <div class="step-node active" data-step="1">1</div>
+            <div class="step-node" data-step="2">2</div>
+            <div class="step-node" data-step="3">3</div>
+            <div class="step-node" data-step="4">4</div>
+          </div>
+
+          <!-- STEP 1: GOAL SELECTION -->
+          <div class="wiz-panel active" data-panel="1">
+            <h2>Select your primary goal</h2>
+            <p class="subtitle">Our AI nutritionist will calibrate calories and macros based on this goal.</p>
+            
+            <div class="goal-grid">
+              <div class="goal-card selected" data-goal="weight-loss">
+                <div class="icon">&#128293;</div>
+                <h3>Weight Loss</h3>
+                <p>Reduce body fat, preserve lean mass, and optimize metabolic rate.</p>
+                <div class="check">&#10003;</div>
+              </div>
+              
+              <div class="goal-card" data-goal="muscle-gain">
+                <div class="icon">&#128170;</div>
+                <h3>Muscle Gain</h3>
+                <p>Support muscular hypertrophy, increase strength, and accelerate recovery.</p>
+                <div class="check">&#10003;</div>
+              </div>
+              
+              <div class="goal-card" data-goal="healthy-living">
+                <div class="icon">&#127809;</div>
+                <h3>Healthy Living</h3>
+                <p>Improve energy levels, optimize immune health, and enhance daily longevity.</p>
+                <div class="check">&#10003;</div>
+              </div>
+              
+              <div class="goal-card" data-goal="athletic-performance">
+                <div class="icon">&#9889;</div>
+                <h3>Athletic Performance</h3>
+                <p>Maximize glycogen stores, boost endurance, and scale functional output.</p>
+                <div class="check">&#10003;</div>
+              </div>
+            </div>
+            
+            <div class="wiz-actions">
+              <button type="button" class="btn-next" onclick="nextStep()">Continue</button>
+            </div>
+          </div>
+
+          <!-- STEP 2: PROFILE DETAILS -->
+          <div class="wiz-panel" data-panel="2">
+            <h2>Tell us about your profile</h2>
+            <p class="subtitle">Physical metrics help our AI compute your Basal Metabolic Rate (BMR).</p>
+            
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="prof-name">Full Name</label>
+                <input type="text" id="prof-name" class="form-control" placeholder="Jane Doe" required value="Madhavan">
+              </div>
+              
+              <div class="form-group">
+                <label for="prof-gender">Gender Identity</label>
+                <select id="prof-gender" class="form-control">
+                  <option value="male" selected>Male</option>
+                  <option value="female">Female</option>
+                  <option value="other">Other / Prefer not to say</option>
+                </select>
+              </div>
+              
+              <div class="form-group">
+                <label for="prof-age">Age (years)</label>
+                <input type="number" id="prof-age" class="form-control" placeholder="28" min="15" max="100" value="28">
+              </div>
+              
+              <div class="form-group">
+                <label for="prof-weight">Current Weight (kg)</label>
+                <input type="number" id="prof-weight" class="form-control" placeholder="72" min="30" max="250" value="78">
+              </div>
+              
+              <div class="form-group">
+                <label for="prof-height">Height (cm)</label>
+                <input type="number" id="prof-height" class="form-control" placeholder="175" min="100" max="250" value="180">
+              </div>
+              
+              <div class="form-group">
+                <label for="prof-activity">Daily Activity Level</label>
+                <select id="prof-activity" class="form-control">
+                  <option value="sedentary">Mostly Sedentary (Desk job, little movement)</option>
+                  <option value="lightly-active">Lightly Active (Light exercise 1-3x/week)</option>
+                  <option value="moderately-active" selected>Moderately Active (Gym or sports 3-5x/week)</option>
+                  <option value="very-active">Very Active (Intense training 6-7x/week)</option>
+                </select>
+              </div>
+            </div>
+            
+            <div class="wiz-actions">
+              <button type="button" class="btn-back" onclick="prevStep()">Back</button>
+              <button type="button" class="btn-next" onclick="nextStep()">Continue</button>
+            </div>
+          </div>
+
+          <!-- STEP 3: FOOD PREFERENCES -->
+          <div class="wiz-panel" data-panel="3">
+            <h2>Dietary Preferences</h2>
+            <p class="subtitle">Filter meal types and activate macro-structure overrides.</p>
+            
+            <div style="margin-bottom: 24px;">
+              <p class="form-group"><label style="margin-bottom: 10px;">Primary Diet Type</label></p>
+              <div class="chips-grid">
+                <div class="pref-card selected" data-pref="diet" data-value="non-veg">Non-Vegetarian</div>
+                <div class="pref-card" data-pref="diet" data-value="veg">Vegetarian</div>
+                <div class="pref-card" data-pref="diet" data-value="vegan">Vegan</div>
+                <div class="pref-card" data-pref="diet" data-value="egg">Eggetarian</div>
+              </div>
+            </div>
+            
+            <div>
+              <p class="form-group"><label style="margin-bottom: 10px;">Nutrition Focus overrides</label></p>
+              <div class="chips-grid">
+                <div class="pref-card selected" data-pref="focus" data-value="high-prot">High Protein</div>
+                <div class="pref-card" data-pref="focus" data-value="low-carb">Low Carb</div>
+                <div class="pref-card" data-pref="focus" data-value="keto">Keto-Friendly</div>
+                <div class="pref-card" data-pref="focus" data-value="gluten-free">Gluten Free</div>
+              </div>
+            </div>
+            
+            <div class="wiz-actions">
+              <button type="button" class="btn-back" onclick="prevStep()">Back</button>
+              <button type="button" class="btn-next" onclick="nextStep()">Continue</button>
+            </div>
+          </div>
+
+          <!-- STEP 4: ALLERGIES -->
+          <div class="wiz-panel" data-panel="4">
+            <h2>Food Allergies &amp; Exclusions</h2>
+            <p class="subtitle">Exclude specific food groups. Selected items will be filtered out.</p>
+            
+            <div style="margin-bottom: 30px;">
+              <p class="form-group" style="margin-bottom: 10px;"><label>Select Known Allergens</label></p>
+              <div class="tag-container" id="allergiesContainer">
+                <div class="tag-bubble inactive" data-allergy="Dairy">Dairy</div>
+                <div class="tag-bubble inactive" data-allergy="Nuts">Peanuts &amp; Tree Nuts</div>
+                <div class="tag-bubble inactive" data-allergy="Soy">Soy Products</div>
+                <div class="tag-bubble inactive" data-allergy="Gluten">Gluten (Celiac)</div>
+                <div class="tag-bubble inactive" data-allergy="Shellfish">Shellfish</div>
+                <div class="tag-bubble inactive" data-allergy="Eggs">Eggs</div>
+              </div>
+            </div>
+            
+            <div class="form-group">
+              <label for="prof-notes">Allergy Notes &amp; Conditions (Optional)</label>
+              <textarea id="prof-notes" class="form-control" rows="3" placeholder="e.g. Mild lactose intolerance, dislike mushrooms, avoiding high sodium..." style="resize: none;"></textarea>
+            </div>
+            
+            <div class="wiz-actions">
+              <button type="button" class="btn-back" onclick="prevStep()">Back</button>
+              <button type="button" class="btn-next" onclick="generatePlan()">Generate My Plan</button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ============================================================
+             AI PLAN GENERATION LOADER (STEP 5)
+             ============================================================ -->
+        <div class="ai-loader-screen" id="aiLoader">
+          <div class="ai-brain">
+            <div class="brain-pulse"></div>
+            <div class="brain-icon">&#9881;</div>
+          </div>
+          <h3>NutriFlow AI Planner</h3>
+          <div class="ai-loader-status" id="loaderStatus">Initializing algorithms...</div>
+          
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          
+          <div class="ai-thinking-cards">
+            <div class="thinking-card active" id="thinkCard1">
+              <div class="indicator"></div>
+              <span>Calibrating custom Basal Metabolic Rate (BMR)...</span>
+            </div>
+            <div class="thinking-card" id="thinkCard2">
+              <div class="indicator"></div>
+              <span>Formulating macro-nutrient breakdown parameters...</span>
+            </div>
+            <div class="thinking-card" id="thinkCard3">
+              <div class="indicator"></div>
+              <span>Selecting optimal dishes from local organic databases...</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============================================================
+             GENERATED PLAN DISPLAY (STEPS 6, 7 & 8)
+             ============================================================ -->
+        <div class="plan-output" id="planOutput">
+          
+          <div class="output-header">
+            <h1 id="outTitle">Your AI Diet Plan is Ready</h1>
+            <div class="output-chips" id="outChips">
+              <!-- Dynamic chips -->
+            </div>
+          </div>
+
+          <!-- TARGETS SECTION (STEP 7) -->
+          <div class="targets-row">
+            
+            <div class="target-card">
+              <p class="label" style="color: var(--green);">Calories</p>
+              <p class="val" id="outCal">0</p>
+              <p class="sub"><span>Target Limit</span><span style="color: var(--green);" id="outCalPct">100%</span></p>
+              <div class="target-progress"><div class="target-fill" id="barCal" style="background: linear-gradient(90deg,var(--green-d),var(--green))"></div></div>
+            </div>
+            
+            <div class="target-card">
+              <p class="label" style="color: var(--prot);">Protein</p>
+              <p class="val" id="outProt">0g</p>
+              <p class="sub"><span>Macro Target</span><span style="color: var(--prot);" id="outProtPct">100%</span></p>
+              <div class="target-progress"><div class="target-fill" id="barProt" style="background: linear-gradient(90deg,#3B82F6,var(--prot))"></div></div>
+            </div>
+            
+            <div class="target-card">
+              <p class="label" style="color: var(--carb);">Carbs</p>
+              <p class="val" id="outCarb">0g</p>
+              <p class="sub"><span>Macro Target</span><span style="color: var(--carb);" id="outCarbPct">100%</span></p>
+              <div class="target-progress"><div class="target-fill" id="barCarb" style="background: linear-gradient(90deg,#D97706,var(--carb))"></div></div>
+            </div>
+            
+            <div class="target-card">
+              <p class="label" style="color: var(--fat);">Fats</p>
+              <p class="val" id="outFat">0g</p>
+              <p class="sub"><span>Macro Target</span><span style="color: var(--fat);" id="outFatPct">100%</span></p>
+              <div class="target-progress"><div class="target-fill" id="barFat" style="background: linear-gradient(90deg,#DC2626,var(--fat))"></div></div>
+            </div>
+            
+            <div class="target-card">
+              <p class="label" style="color: var(--water);">Water</p>
+              <p class="val" id="outWater">0L</p>
+              <p class="sub"><span>Daily Intake</span><span style="color: var(--water);" id="outWaterPct">100%</span></p>
+              <div class="target-progress"><div class="target-fill" id="barWater" style="background: linear-gradient(90deg,#0891B2,var(--water))"></div></div>
+            </div>
+            
+          </div>
+
+          <!-- MEAL CARDS SECTION (STEP 6) -->
+          <div class="meals-header-row">
+            <h2>Your Custom Daily Schedule</h2>
+          </div>
+          
+          <div class="meal-plan-grid" id="mealPlanGrid">
+            
+            <!-- Breakfast Card -->
+            <div class="meal-card">
+              <div class="meal-img-wrapper">
+                <img src="https://images.unsplash.com/photo-1517881917430-e70dfb3610aa?auto=format&fit=crop&w=480&h=280&q=80" alt="Breakfast" id="mealBfImg">
+                <span class="meal-score">Score: 9.4</span>
+              </div>
+              <div class="meal-card-body">
+                <p class="meal-type bf">Breakfast &middot; 8:00 AM</p>
+                <h3 class="meal-name" id="mealBfTitle">Breakfast Meal</h3>
+                <div class="meal-macros" id="mealBfMac">
+                  <!-- Pills -->
+                </div>
+                <p class="meal-desc" id="mealBfDesc">Meal description text...</p>
+                <button type="button" class="meal-swap-btn" onclick="swapMeal('bf')">&#128257; Swap Option</button>
+              </div>
+            </div>
+            
+            <!-- Lunch Card -->
+            <div class="meal-card">
+              <div class="meal-img-wrapper">
+                <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=480&h=280&q=80" alt="Lunch" id="mealLuImg">
+                <span class="meal-score">Score: 9.6</span>
+              </div>
+              <div class="meal-card-body">
+                <p class="meal-type lu">Lunch &middot; 1:00 PM</p>
+                <h3 class="meal-name" id="mealLuTitle">Lunch Meal</h3>
+                <div class="meal-macros" id="mealLuMac">
+                  <!-- Pills -->
+                </div>
+                <p class="meal-desc" id="mealLuDesc">Meal description text...</p>
+                <button type="button" class="meal-swap-btn" onclick="swapMeal('lu')">&#128257; Swap Option</button>
+              </div>
+            </div>
+            
+            <!-- Dinner Card -->
+            <div class="meal-card">
+              <div class="meal-img-wrapper">
+                <img src="https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&w=480&h=280&q=80" alt="Dinner" id="mealDiImg">
+                <span class="meal-score">Score: 9.1</span>
+              </div>
+              <div class="meal-card-body">
+                <p class="meal-type di">Dinner &middot; 8:00 PM</p>
+                <h3 class="meal-name" id="mealDiTitle">Dinner Meal</h3>
+                <div class="meal-macros" id="mealDiMac">
+                  <!-- Pills -->
+                </div>
+                <p class="meal-desc" id="mealDiDesc">Meal description text...</p>
+                <button type="button" class="meal-swap-btn" onclick="swapMeal('di')">&#128257; Swap Option</button>
+              </div>
+            </div>
+            
+            <!-- Snack Card -->
+            <div class="meal-card">
+              <div class="meal-img-wrapper">
+                <img src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=480&h=280&q=80" alt="Snack" id="mealSnImg">
+                <span class="meal-score">Score: 8.8</span>
+              </div>
+              <div class="meal-card-body">
+                <p class="meal-type sn">Snack &middot; 4:30 PM</p>
+                <h3 class="meal-name" id="mealSnTitle">Snack Meal</h3>
+                <div class="meal-macros" id="mealSnMac">
+                  <!-- Pills -->
+                </div>
+                <p class="meal-desc" id="mealSnDesc">Meal description text...</p>
+                <button type="button" class="meal-swap-btn" onclick="swapMeal('sn')">&#128257; Swap Option</button>
+              </div>
+            </div>
+            
+          </div>
+
+          <!-- RECOMMENDATIONS SECTION (STEP 8) -->
+          <div class="bottom-cols">
+            
+            <div class="coach-card">
+              <div class="coach-header">
+                <div class="coach-avatar">
+                  <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=80&h=80&q=80" alt="AI Coach" loading="lazy">
+                </div>
+                <div class="coach-info">
+                  <p>NutriFlow AI</p>
+                  <p>Nutrition Coach Recommendations</p>
+                </div>
+              </div>
+              <div class="coach-list" id="recList">
+                <!-- Recommendations -->
+              </div>
+            </div>
+            
+            <div class="action-card">
+              <h3>Load Plan to Dashboard</h3>
+              <p>Transfer this custom AI-calculated diet plan directly to your dashboard to begin tracking macros and streak parameters.</p>
+              <div class="action-btns">
+                <button type="button" class="btn-back" style="flex:1;" onclick="restartWizard()">Reset Wizard</button>
+                <a href="#" id="transferBtn" class="btn-cta" style="flex:1.4;">Transfer &amp; Open</a>
+              </div>
+            </div>
+            
+          </div>
+
+        </div>
+
+      </section>
+      
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="df" role="contentinfo">
+    <div class="wrap">
+      <p>&copy; 2026 <a href="./index.html">NutriFlow</a> &nbsp;&middot;&nbsp; 
+        All Rights Reserved &nbsp;&middot;&nbsp; 
+        <a href="./index.html">Back to Home</a>
+      </p>
+    </div>
+  </footer>
+
+  <!-- ============================================================
+       AI DIET PLANNER CORE SCRIPTS
+       ============================================================ -->
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      // Dismiss Preloader quickly (within 1.5s max)
+      const preloader = document.querySelector("[data-preaload]");
+      if (preloader) {
+        const removePreloader = () => {
+          preloader.classList.add("loaded");
+          document.body.classList.add("loaded");
+        };
+        window.addEventListener("load", removePreloader);
+        setTimeout(removePreloader, 1200);
+      }
+
+      // Step Goal Card toggling
+      const goalCards = document.querySelectorAll(".goal-card");
+      goalCards.forEach(card => {
+        card.addEventListener("click", function() {
+          goalCards.forEach(c => c.classList.remove("selected"));
+          this.classList.add("selected");
+          // Small auto-advance timeout for premium user experience
+          setTimeout(() => {
+            if (currentStep === 1) nextStep();
+          }, 500);
+        });
+      });
+
+      // Dietary Chips toggling
+      const prefCards = document.querySelectorAll(".pref-card");
+      prefCards.forEach(card => {
+        card.addEventListener("click", function() {
+          const type = this.getAttribute("data-pref");
+          if (type === "diet") {
+            // Diet type is mutually exclusive
+            document.querySelectorAll(`.pref-card[data-pref="diet"]`).forEach(c => c.classList.remove("selected"));
+            this.classList.add("selected");
+          } else {
+            // Focus overrides can be toggled
+            this.classList.toggle("selected");
+          }
+        });
+      });
+
+      // Allergies tag toggling
+      const allergyTags = document.querySelectorAll(".tag-bubble");
+      allergyTags.forEach(tag => {
+        tag.addEventListener("click", function() {
+          this.classList.toggle("inactive");
+        });
+      });
+    });
+
+    // WIZARD WIRING VARIABLES
+    let currentStep = 1;
+    const totalSteps = 4;
+    
+    function updateProgress() {
+      // Nodes
+      const nodes = document.querySelectorAll(".step-node");
+      nodes.forEach((node, idx) => {
+        const stepNum = idx + 1;
+        if (stepNum < currentStep) {
+          node.className = "step-node done";
+          node.innerHTML = "&#10003;";
+        } else if (stepNum === currentStep) {
+          node.className = "step-node active";
+          node.innerHTML = stepNum;
+        } else {
+          node.className = "step-node";
+          node.innerHTML = stepNum;
+        }
+      });
+      
+      // Bar width percentage
+      const bar = document.getElementById("progressBar");
+      if (bar) {
+        const pct = ((currentStep - 1) / (totalSteps - 1)) * 100;
+        bar.style.width = pct + "%";
+      }
+    }
+
+    function showPanel() {
+      const panels = document.querySelectorAll(".wiz-panel");
+      panels.forEach(panel => {
+        const panelNum = parseInt(panel.getAttribute("data-panel"));
+        if (panelNum === currentStep) {
+          panel.classList.add("active");
+        } else {
+          panel.classList.remove("active");
+        }
+      });
+      updateProgress();
+    }
+
+    function nextStep() {
+      if (currentStep < totalSteps) {
+        currentStep++;
+        showPanel();
+      }
+    }
+
+    function prevStep() {
+      if (currentStep > 1) {
+        currentStep--;
+        showPanel();
+      }
+    }
+
+    function restartWizard() {
+      currentStep = 1;
+      document.getElementById("planOutput").classList.remove("active");
+      document.getElementById("plannerWizard").style.display = "block";
+      showPanel();
+      window.scrollTo({ top: document.getElementById("wizard-section").offsetTop - 100, behavior: 'smooth' });
+    }
+
+    // MEAL DATA TEMPLATES
+    const mealTemplates = {
+      'weight-loss': {
+        kcal: 1800, prot: 140, carb: 160, fat: 50, water: 3.0,
+        desc: "Hypocaloric high-protein parameters optimized to accelerate body fat reduction while protecting active muscle mass.",
+        rec: [
+          "<strong>Reduce fat intake slightly</strong>: Opt for liquid egg whites or skim dairy to stay within the 50g fat threshold.",
+          "<strong>Pre-meal hydration</strong>: Drink 500ml water 30 minutes before your main meals to boost caloric satiety.",
+          "<strong>Prioritize volume</strong>: Add abundant cruciferous greens to dinner to increase dietary fiber without calorie bloat."
+        ],
+        meals: {
+          bf: {
+            title: "Avocado Egg White Toast", score: "9.3",
+            img: "https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=480&h=280&q=80",
+            k: 320, p: 18, c: 25, f: 14,
+            desc: "Double-sliced artisanal sourdough toasted, topped with mashed Hass avocado, scrambles of organic egg whites, and wild microgreens."
+          },
+          lu: {
+            title: "Mediterranean Chickpea Bowl", score: "9.5",
+            img: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=480&h=280&q=80",
+            k: 320, p: 12, c: 40, f: 8,
+            desc: "Nutrient-packed garden bowl loaded with organic chickpeas, diced cucumbers, Kalamata olives, crushed low-fat feta, and lemon juice."
+          },
+          di: {
+            title: "Zucchini Pesto & Tofu Noodles", score: "9.1",
+            img: "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=480&h=280&q=80",
+            k: 280, p: 10, c: 15, f: 22,
+            desc: "Fresh spiralized zucchini ribbons tossed with raw walnut-basil pesto, grilled organic firm tofu cubes, and toasted pine nuts."
+          },
+          sn: {
+            title: "Greek Yogurt & Raspberry Cup", score: "8.9",
+            img: "https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=480&h=280&q=80",
+            k: 180, p: 15, c: 18, f: 3,
+            desc: "Strained zero-fat organic Greek yogurt topped with a handful of fresh red raspberries and a dash of ground cinnamon."
+          }
+        }
+      },
+      'muscle-gain': {
+        kcal: 3000, prot: 180, carb: 300, fat: 70, water: 3.5,
+        desc: "Hypercaloric macro distribution designed to support muscle protein synthesis and maximize muscle energy glycogen stores.",
+        rec: [
+          "<strong>Protein timing</strong>: Space protein meals evenly into 4-hour intervals to continuously stimulate muscle protein synthesis.",
+          "<strong>Post-workout replenishment</strong>: Take in 30g of fast-acting whey or plant isolate protein along with simple carbohydrates.",
+          "<strong>Healthy fats</strong>: Incorporate walnuts, almonds, and extra virgin olive oil to hit energy targets cleanly."
+        ],
+        meals: {
+          bf: {
+            title: "Protein Oats & Almond Butter", score: "9.4",
+            img: "https://images.unsplash.com/photo-1517881917430-e70dfb3610aa?auto=format&fit=crop&w=480&h=280&q=80",
+            k: 380, p: 25, c: 50, f: 6,
+            desc: "Organic rolled oats cooked in skim milk, blended with vanilla whey protein, fresh blueberries, chia seeds, and premium almond butter."
+          },
+          lu: {
+            title: "Baked Masala Salmon & Quinoa", score: "9.7",
+            img: "https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&w=480&h=280&q=80",
+            k: 540, p: 38, c: 42, f: 18,
+            desc: "Oven-baked Atlantic salmon steak seasoned with healthy Indian herbs, served with fluffy quinoa and steam-grilled asparagus."
+          },
+          di: {
+            title: "Grilled Paneer & Spinach Salad", score: "9.2",
+            img: "https://images.unsplash.com/photo-1606787366850-de6330128bfc?auto=format&fit=crop&w=480&h=280&q=80",
+            k: 390, p: 24, c: 8, f: 22,
+            desc: "Char-grilled light paneer cubes served on a bed of fresh baby spinach, organic cherry tomatoes, walnuts, and balsamic dressing."
+          },
+          sn: {
+            title: "Whey Protein Shake & Almonds", score: "8.7",
+            img: "https://images.unsplash.com/photo-1553530666-ba11a7da3888?auto=format&fit=crop&w=480&h=280&q=80",
+            k: 180, p: 15, c: 18, f: 3,
+            desc: "Premium chocolate grass-fed whey isolate shake served with a side of unsalted, dry-roasted organic almonds."
+          }
+        }
+      },
+      'healthy-living': {
+        kcal: 2200, prot: 110, carb: 240, fat: 60, water: 3.0,
+        desc: "Isocaloric, nutrient-dense meal structure aligned to boost immune health, improve metabolic wellness, and maintain daily vitality.",
+        rec: [
+          "<strong>Color variety</strong>: Aim for at least 4 different colors of vegetables daily to capture a diverse range of antioxidants.",
+          "<strong>Soluble fiber focus</strong>: Prioritize oats, barley, legumes, and apples to support digestive gut microbiome balance.",
+          "<strong>Herbal alignment</strong>: Incorporate anti-inflammatory spices like turmeric, ginger, and garlic into dinner preparations."
+        ],
+        meals: {
+          bf: {
+            title: "Oatmeal Berry Medley Bowl", score: "9.2",
+            img: "https://images.unsplash.com/photo-1482049016688-2d3e1b311543?auto=format&fit=crop&w=480&h=280&q=80",
+            k: 380, p: 25, c: 50, f: 6,
+            desc: "Warm rolled oats simmered in light almond milk, topped with organic blueberries, fresh strawberries, and ground golden flaxseeds."
+          },
+          lu: {
+            title: "Chickpea Feta Mediterranean Salad", score: "9.4",
+            img: "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=480&h=280&q=80",
+            k: 320, p: 12, c: 40, f: 8,
+            desc: "Fluffy greens mixed with chickpeas, organic cucumbers, olives, cherry tomatoes, and light olive oil vinaigrette."
+          },
+          di: {
+            title: "Crispy Avocado Tofu Grain Bowl", score: "9.3",
+            img: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=480&h=280&q=80",
+            k: 410, p: 18, c: 45, f: 15,
+            desc: "Grilled sesame tofu cubes, sliced Hass avocado, brown rice grains, crisp arugula leaves, and ginger-tahini drizzle."
+          },
+          sn: {
+            title: "Mixed Raw Nuts & Cranberries", score: "8.9",
+            img: "https://images.unsplash.com/photo-1596560548464-f01068e6020b?auto=format&fit=crop&w=480&h=280&q=80",
+            k: 150, p: 5, c: 15, f: 8,
+            desc: "Portioned container of raw organic almonds, walnuts, pumpkin seeds, and unsweetened dried cranberries."
+          }
+        }
+      },
+      'athletic-performance': {
+        kcal: 3500, prot: 200, carb: 400, fat: 80, water: 3.5,
+        desc: "Optimal caloric and high-carbohydrate mapping designed to sustain exhaustive training routines and accelerate recovery rates.",
+        rec: [
+          "<strong>Carb loading timing</strong>: Consume complex starch choices (sweet potato/rice) 2-3 hours prior to intense cardio sessions.",
+          "<strong>Intra-workout intake</strong>: On training days exceeding 75 minutes, supplement with light electrolytes and glucose carbs.",
+          "<strong>Intense muscle repair</strong>: Consume a slow-digesting casein or plant-based protein meal before bed to fuel overnight repair."
+        ],
+        meals: {
+          bf: {
+            title: "High Protein Banana Pancakes", score: "9.5",
+            img: "https://images.unsplash.com/photo-1528207776546-365bb710ee93?auto=format&fit=crop&w=480&h=280&q=80",
+            k: 550, p: 35, c: 80, f: 8,
+            desc: "Fluffy pancakes made from egg whites, oat flour, and organic vanilla whey, topped with organic maple syrup and pecan pieces."
+          },
+          lu: {
+            title: "Herb Chicken Breast & Quinoa", score: "9.6",
+            img: "https://images.unsplash.com/photo-1532550907401-a500c9a57435?auto=format&fit=crop&w=480&h=280&q=80",
+            k: 480, p: 45, c: 30, f: 12,
+            desc: "Slow-roasted organic chicken breast with rosemary, fluffy quinoa pilaf, and seasoned steamed broccolini."
+          },
+          di: {
+            title: "Atlantic Salmon & Sweet Potato", score: "9.4",
+            img: "https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&w=480&h=280&q=80",
+            k: 540, p: 38, c: 42, f: 18,
+            desc: "Pan-seared salmon steak served over mashed sweet potatoes and a side of oven-roasted baby broccoli florets."
+          },
+          sn: {
+            title: "Chocolate Whey Shake & Almonds", score: "9.0",
+            img: "https://images.unsplash.com/photo-1553530666-ba11a7da3888?auto=format&fit=crop&w=480&h=280&q=80",
+            k: 350, p: 30, c: 20, f: 10,
+            desc: "Double scoop chocolate whey shake blended with cold organic almond milk and a small portion of whole raw almonds."
+          }
+        }
+      }
+    };
+
+    // ALTERNATIVE SWAP DICTIONARY (STEP 6 DYNAMIC SWAP FEATURE)
+    const mealSwaps = {
+      bf: { title: "Tofu Scramble & Avocado Toast", k: 340, p: 20, c: 24, f: 15, desc: "Crumbled organic tofu scrambled with nutritional yeast and turmeric, served over artisanal toasted bread with avocado." },
+      lu: { title: "Spiced Quinoa & Bean Chili Bowl", k: 440, p: 18, c: 62, f: 6, desc: "A slow-cooked stew of red beans, black beans, sweet corn, and organic quinoa topped with fresh cilantro." },
+      di: { title: "Lentil Penne in Garden Marinara", k: 450, p: 22, c: 65, f: 5, desc: "Gluten-free lentil pasta noodles served in a rich house-made heirloom tomato sauce with fresh basil leaves." },
+      sn: { title: "Chia Seed Coconut Pudding", k: 160, p: 6, c: 14, f: 9, desc: "Organic chia seeds swelled in light coconut milk, topped with a dash of unsweetened shredded coconut flakes." }
+    };
+
+    function swapMeal(type) {
+      const alt = mealSwaps[type];
+      if (!alt) return;
+      
+      const titleId = `meal${type.charAt(0).toUpperCase() + type.slice(1)}Title`;
+      const descId = `meal${type.charAt(0).toUpperCase() + type.slice(1)}Desc`;
+      const macId = `meal${type.charAt(0).toUpperCase() + type.slice(1)}Mac`;
+      
+      document.getElementById(titleId).innerText = alt.title;
+      document.getElementById(descId).innerText = alt.desc;
+      document.getElementById(macId).innerHTML = `
+        <span class="mp-pill k">${alt.k} kcal</span>
+        <span class="mp-pill p">P ${alt.p}g</span>
+        <span class="mp-pill c">C ${alt.c}g</span>
+        <span class="mp-pill f">F ${alt.f}g</span>
+      `;
+      alert(`Swapped ${type === 'bf' ? 'Breakfast' : type === 'lu' ? 'Lunch' : type === 'di' ? 'Dinner' : 'Snack'} to healthy alternative choice!`);
+    }
+
+    function generatePlan() {
+      // 1. Hide wizard
+      document.getElementById("plannerWizard").style.display = "none";
+      
+      // 2. Show AI loader
+      const loader = document.getElementById("aiLoader");
+      loader.classList.add("active");
+      
+      // 3. Collect form values
+      const name = document.getElementById("prof-name").value.trim() || "Madhavan";
+      const goalEl = document.querySelector(".goal-card.selected");
+      const goal = goalEl ? goalEl.getAttribute("data-goal") : "muscle-gain";
+      const gender = document.getElementById("prof-gender").value;
+      const activity = document.getElementById("prof-activity").value;
+      
+      // 4. Set up dynamic loading animation progress steps
+      const progressFill = document.getElementById("progressFill");
+      const loaderStatus = document.getElementById("loaderStatus");
+      const thinkCard1 = document.getElementById("thinkCard1");
+      const thinkCard2 = document.getElementById("thinkCard2");
+      const thinkCard3 = document.getElementById("thinkCard3");
+      
+      let width = 0;
+      const interval = setInterval(() => {
+        width += 4;
+        if (width <= 100) {
+          progressFill.style.width = width + "%";
+          
+          if (width === 20) {
+            loaderStatus.innerText = "Analyzing body mass parameters...";
+            thinkCard1.classList.add("active");
+          } else if (width === 50) {
+            loaderStatus.innerText = "Configuring macro-nutrient distributions...";
+            thinkCard2.classList.add("active");
+          } else if (width === 80) {
+            loaderStatus.innerText = "Selecting organic matching meals...";
+            thinkCard3.classList.add("active");
+          } else if (width === 96) {
+            loaderStatus.innerText = "Generating AI diet report...";
+          }
+        } else {
+          clearInterval(interval);
+          
+          // Hide Loader and Reveal Generated Plan output
+          loader.classList.remove("active");
+          displayPlan(name, goal, gender, activity);
+        }
+      }, 100);
+    }
+
+    function displayPlan(name, goal, gender, activity) {
+      const output = document.getElementById("planOutput");
+      output.classList.add("active");
+      
+      const data = mealTemplates[goal] || mealTemplates['muscle-gain'];
+      
+      // Title
+      document.getElementById("outTitle").innerText = `AI Diet Plan for ${name}`;
+      
+      // Chips summary
+      const goalLabelText = goal === 'weight-loss' ? "Weight Loss" : goal === 'muscle-gain' ? "Muscle Gain" : goal === 'healthy-living' ? "Healthy Living" : "Athletic Performance";
+      const actLabelText = activity === 'sedentary' ? "Sedentary" : activity === 'lightly-active' ? "Lightly Active" : activity === 'moderately-active' ? "Active" : "Very Active";
+      
+      const chipContainer = document.getElementById("outChips");
+      chipContainer.innerHTML = `
+        <span class="output-chip">Goal: ${goalLabelText}</span>
+        <span class="output-chip">Target: ${data.kcal.toLocaleString()} kcal</span>
+        <span class="output-chip">Activity: ${actLabelText}</span>
+        <span class="output-chip">Nutrition Override: High Protein</span>
+      `;
+      
+      // Target Cards values count-up simulation
+      document.getElementById("outCal").innerText = data.kcal.toLocaleString();
+      document.getElementById("outProt").innerText = data.prot + "g";
+      document.getElementById("outCarb").innerText = data.carb + "g";
+      document.getElementById("outFat").innerText = data.fat + "g";
+      document.getElementById("outWater").innerText = data.water.toFixed(1) + "L";
+      
+      // Animate fills
+      setTimeout(() => {
+        document.getElementById("barCal").style.width = "100%";
+        document.getElementById("barProt").style.width = "100%";
+        document.getElementById("barCarb").style.width = "100%";
+        document.getElementById("barFat").style.width = "100%";
+        document.getElementById("barWater").style.width = "100%";
+      }, 300);
+
+      // Meal Cards details
+      // Breakfast
+      document.getElementById("mealBfImg").src = data.meals.bf.img;
+      document.getElementById("mealBfTitle").innerText = data.meals.bf.title;
+      document.getElementById("mealBfDesc").innerText = data.meals.bf.desc;
+      document.getElementById("mealBfMac").innerHTML = `
+        <span class="mp-pill k">${data.meals.bf.k} kcal</span>
+        <span class="mp-pill p">P ${data.meals.bf.p}g</span>
+        <span class="mp-pill c">C ${data.meals.bf.c}g</span>
+        <span class="mp-pill f">F ${data.meals.bf.f}g</span>
+      `;
+
+      // Lunch
+      document.getElementById("mealLuImg").src = data.meals.lu.img;
+      document.getElementById("mealLuTitle").innerText = data.meals.lu.title;
+      document.getElementById("mealLuDesc").innerText = data.meals.lu.desc;
+      document.getElementById("mealLuMac").innerHTML = `
+        <span class="mp-pill k">${data.meals.lu.k} kcal</span>
+        <span class="mp-pill p">P ${data.meals.lu.p}g</span>
+        <span class="mp-pill c">C ${data.meals.lu.c}g</span>
+        <span class="mp-pill f">F ${data.meals.lu.f}g</span>
+      `;
+
+      // Dinner
+      document.getElementById("mealDiImg").src = data.meals.di.img;
+      document.getElementById("mealDiTitle").innerText = data.meals.di.title;
+      document.getElementById("mealDiDesc").innerText = data.meals.di.desc;
+      document.getElementById("mealDiMac").innerHTML = `
+        <span class="mp-pill k">${data.meals.di.k} kcal</span>
+        <span class="mp-pill p">P ${data.meals.di.p}g</span>
+        <span class="mp-pill c">C ${data.meals.di.c}g</span>
+        <span class="mp-pill f">F ${data.meals.di.f}g</span>
+      `;
+
+      // Snack
+      document.getElementById("mealSnImg").src = data.meals.sn.img;
+      document.getElementById("mealSnTitle").innerText = data.meals.sn.title;
+      document.getElementById("mealSnDesc").innerText = data.meals.sn.desc;
+      document.getElementById("mealSnMac").innerHTML = `
+        <span class="mp-pill k">${data.meals.sn.k} kcal</span>
+        <span class="mp-pill p">P ${data.meals.sn.p}g</span>
+        <span class="mp-pill c">C ${data.meals.sn.c}g</span>
+        <span class="mp-pill f">F ${data.meals.sn.f}g</span>
+      `;
+
+      // Coach Recs
+      const recContainer = document.getElementById("recList");
+      recContainer.innerHTML = data.rec.map(r => `<div class="coach-rec-item">&#9989; ${r}</div>`).join('');
+      
+      // Update link to dashboard transfer button with params
+      const transferBtn = document.getElementById("transferBtn");
+      transferBtn.href = `./dashboard.html?name=${encodeURIComponent(name)}&goal=${goal}`;
+      
+      // Smooth scroll to top of details
+      window.scrollTo({ top: output.offsetTop - 50, behavior: 'smooth' });
+    }
+  </script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="./assets/js/global.js"></script>
+  <script type="module" src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.esm.js"></script>
+  <script nomodule src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.js"></script>
+
+</body>
+</html>

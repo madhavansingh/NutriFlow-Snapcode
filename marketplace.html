@@ -1,0 +1,2021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Marketplace — NutriFlow</title>
+  <meta name="description" content="Explore clean, nutritionist-approved wellness supplements and foods recommended specifically for your body and goals.">
+  <link rel="shortcut icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Forum&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/css/global.css">
+  
+  <style>
+    /* ============================================================
+       DESIGN SYSTEM & ACCENTS
+       ============================================================ */
+    :root {
+      --gold:      hsl(38, 61%, 73%);
+      --silver:    hsla(0, 0%, 78%, 1);
+      --bg1:       hsla(210, 4%, 9%,  1);
+      --bg2:       hsla(210, 4%, 11%, 1);
+      --white:     hsla(0, 0%, 100%, 1);
+      --wa20:      hsla(0, 0%, 100%, 0.2);
+      --wa10:      hsla(0, 0%, 100%, 0.1);
+      --wa06:      hsla(0, 0%, 100%, 0.06);
+      --green:     #10B981;
+      --green-d:   #059669;
+      --green-gl:  rgba(16,185,129,0.15);
+      --prot:      #93C5FD;
+      --carb:      #FCD34D;
+      --fat:       #FCA5A5;
+      --water:     #67E8F9;
+      --fd:        'Forum', cursive;
+      --fb:        'DM Sans', sans-serif;
+      --r:         12px;
+      --rs:         8px;
+      --t:         250ms ease;
+      --sh:        0 8px 32px rgba(0,0,0,.45);
+      --shg:       0 6px 24px rgba(16,185,129,.25);
+    }
+
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    html {
+      font-size: 10px;
+      scroll-behavior: smooth;
+    }
+    
+    body {
+      background: var(--bg1);
+      color: var(--white);
+      font-family: var(--fb);
+      font-size: 1.4rem;
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+    
+    button, input, select {
+      cursor: pointer;
+      border: none;
+      background: none;
+      font-family: inherit;
+      color: inherit;
+      outline: none;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 1300px;
+      margin-inline: auto;
+      padding-inline: 24px;
+    }
+    
+    .gap {
+      padding-block: 60px;
+    }
+
+    /* PRELOADER */
+    .preload {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100vh;
+      background-color: var(--bg1);
+      z-index: 1000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: opacity 500ms ease, visibility 500ms ease;
+    }
+    
+    .preload.loaded {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    
+    .circle-loader {
+      width: 50px;
+      height: 50px;
+      border: 3px solid var(--wa10);
+      border-top-color: var(--green);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* HEADER */
+    .dh {
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      background: rgba(14, 15, 17, 0.93);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--wa10);
+      padding-block: 14px;
+    }
+    
+    .dh .wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    
+    .dlogo img {
+      height: 40px;
+      width: auto;
+    }
+    
+    .dnav {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+    
+    .dnav a {
+      font-size: 1.35rem;
+      font-weight: 500;
+      color: var(--silver);
+      padding: 8px 14px;
+      border-radius: var(--rs);
+      transition: all var(--t);
+    }
+    
+    .dnav a:hover {
+      color: var(--white);
+      background: var(--wa06);
+    }
+    
+    .dnav a.act {
+      color: var(--green);
+      background: var(--green-gl);
+    }
+    
+    .dur {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .fav-btn-badge {
+      position: relative;
+      background: var(--wa06);
+      border: 1px solid var(--wa10);
+      width: 40px;
+      height: 40px;
+      border-radius: var(--rs);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      transition: all var(--t);
+    }
+    
+    .fav-btn-badge:hover {
+      border-color: var(--green);
+      background: var(--green-gl);
+      color: var(--green);
+    }
+    
+    .fav-count {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      background: var(--green);
+      color: #000;
+      font-size: 1rem;
+      font-weight: 700;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .uav {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--green), var(--gold));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #000;
+      border: 2px solid var(--green);
+      flex-shrink: 0;
+      transition: box-shadow var(--t);
+    }
+    
+    .uav:hover {
+      box-shadow: var(--shg);
+    }
+
+    /* SECTION 1: PERSONALIZED HERO */
+    .p-hero {
+      background: linear-gradient(135deg, #162720 0%, #151816 55%, var(--bg1) 100%);
+      border: 1px solid rgba(16, 185, 129, 0.22);
+      border-radius: 16px;
+      padding: 44px;
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 40px;
+      align-items: center;
+      margin-top: 20px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--sh);
+    }
+    
+    @media (max-width: 900px) {
+      .p-hero {
+        grid-template-columns: 1fr;
+        padding: 30px;
+        text-align: center;
+        gap: 24px;
+      }
+    }
+    
+    .p-hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 85% 50%, rgba(16, 185, 129, 0.08), transparent);
+      pointer-events: none;
+    }
+    
+    .p-hero-eyebrow {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--green);
+      margin-bottom: 8px;
+    }
+    
+    .p-hero h1 {
+      font-family: var(--fd);
+      font-size: clamp(3rem, 5vw, 4.4rem);
+      line-height: 1.1;
+      margin-bottom: 16px;
+    }
+    
+    .p-hero p {
+      font-size: 1.45rem;
+      color: var(--silver);
+      margin-bottom: 24px;
+      line-height: 1.6;
+    }
+    
+    .p-hero-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    
+    @media (max-width: 900px) {
+      .p-hero-chips { justify-content: center; }
+    }
+    
+    .p-hero-chip {
+      background: var(--wa06);
+      border: 1px solid var(--wa10);
+      padding: 4px 12px;
+      border-radius: 99px;
+      font-size: 1.2rem;
+      color: var(--silver);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    
+    .p-hero-chip .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    /* RIGHT SIDE RECOMMENDED PRODUCT TEASER CARD */
+    .p-teaser-card {
+      background: rgba(14, 15, 17, 0.75);
+      border: 1px dashed rgba(205, 167, 105, 0.4);
+      border-radius: var(--r);
+      padding: 24px;
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      backdrop-filter: blur(8px);
+    }
+    
+    @media (max-width: 600px) {
+      .p-teaser-card { flex-direction: column; text-align: center; }
+    }
+    
+    .p-teaser-img {
+      width: 80px;
+      height: 80px;
+      border-radius: var(--rs);
+      background: var(--bg2);
+      padding: 10px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .p-teaser-img img {
+      max-height: 100%;
+      max-width: 100%;
+      object-fit: contain;
+    }
+    
+    .p-teaser-info {
+      flex-grow: 1;
+    }
+    
+    .p-teaser-info .eyebrow {
+      font-size: 1rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--gold);
+      letter-spacing: 0.15em;
+      margin-bottom: 2px;
+    }
+    
+    .p-teaser-info h3 {
+      font-family: var(--fd);
+      font-size: 1.9rem;
+      margin-bottom: 6px;
+    }
+    
+    .p-teaser-info p {
+      font-size: 1.2rem;
+      color: var(--silver);
+      margin-bottom: 0;
+      line-height: 1.4;
+    }
+
+    /* SECTION 4: GOAL-BASED COLLECTIONS */
+    .collections-title {
+      font-family: var(--fd);
+      font-size: 2.8rem;
+      margin-bottom: 24px;
+    }
+    
+    .collections-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+    
+    @media (max-width: 1100px) {
+      .collections-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    
+    @media (max-width: 600px) {
+      .collections-grid { grid-template-columns: 1fr; }
+    }
+    
+    .col-card {
+      background: var(--bg2);
+      border: 1px solid var(--wa10);
+      border-radius: var(--r);
+      padding: 24px;
+      cursor: pointer;
+      transition: all var(--t);
+      position: relative;
+    }
+    
+    .col-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--sh);
+      border-color: var(--gold);
+    }
+    
+    .col-card h3 {
+      font-family: var(--fd);
+      font-size: 2rem;
+      margin-bottom: 6px;
+    }
+    
+    .col-card p {
+      font-size: 1.25rem;
+      color: var(--silver);
+    }
+    
+    .col-card .arrow {
+      position: absolute;
+      bottom: 20px;
+      right: 20px;
+      font-size: 1.6rem;
+      color: var(--gold);
+      transition: transform var(--t);
+    }
+    
+    .col-card:hover .arrow {
+      transform: translateX(4px);
+    }
+
+    /* SECTION 2: AI RECOMMENDED PRODUCTS GRID */
+    .grid-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+    
+    .grid-header h2 {
+      font-family: var(--fd);
+      font-size: 2.8rem;
+    }
+    
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      margin-bottom: 60px;
+    }
+    
+    @media (max-width: 1200px) {
+      .product-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    
+    @media (max-width: 900px) {
+      .product-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    
+    @media (max-width: 600px) {
+      .product-grid { grid-template-columns: 1fr; }
+    }
+    
+    .prod-card {
+      background: var(--bg2);
+      border: 1px solid var(--wa10);
+      border-radius: var(--r);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: all var(--t);
+    }
+    
+    .prod-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(16, 185, 129, 0.35);
+      box-shadow: 0 12px 32px rgba(16, 185, 129, 0.12);
+    }
+    
+    .prod-img-box {
+      height: 160px;
+      background: var(--bg1);
+      border-radius: var(--rs);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      margin-bottom: 16px;
+      position: relative;
+    }
+    
+    .prod-img-box img {
+      max-height: 100%;
+      max-width: 100%;
+      object-fit: contain;
+      transition: transform 0.4s ease;
+    }
+    
+    .prod-card:hover .prod-img-box img {
+      transform: scale(1.05);
+    }
+    
+    .prod-score {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: var(--green);
+      color: #000;
+      border-radius: 99px;
+      padding: 2px 8px;
+      font-size: 1rem;
+      font-weight: 700;
+      font-family: var(--fb);
+    }
+    
+    .prod-card h3 {
+      font-family: var(--fd);
+      font-size: 1.9rem;
+      line-height: 1.2;
+      margin-bottom: 6px;
+      min-height: 46px;
+    }
+    
+    .prod-price {
+      font-family: var(--fd);
+      font-size: 1.8rem;
+      color: var(--white);
+      margin-bottom: 12px;
+    }
+    
+    .prod-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 12px;
+    }
+    
+    .prod-pill {
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 20px;
+    }
+    
+    .prod-pill.comp { background: rgba(147, 197, 253, 0.15); color: var(--prot); }
+    .prod-pill.goal { background: rgba(252, 211, 77, 0.15); color: var(--carb); }
+    
+    .prod-reason {
+      background: rgba(16, 185, 129, 0.05);
+      border-left: 2px solid var(--green);
+      padding: 8px 12px;
+      border-radius: 0 var(--rs) var(--rs) 0;
+      font-size: 1.2rem;
+      color: var(--silver);
+      line-height: 1.4;
+      margin-bottom: 16px;
+      flex-grow: 1;
+    }
+    
+    .prod-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: auto;
+    }
+    
+    .btn-action-qv {
+      flex: 1;
+      border: 1px solid var(--wa10);
+      background: var(--wa06);
+      color: var(--white);
+      font-size: 1.15rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 8px;
+      border-radius: var(--rs);
+      transition: all var(--t);
+      text-align: center;
+    }
+    
+    .btn-action-qv:hover {
+      border-color: var(--white);
+      background: var(--wa10);
+    }
+    
+    .btn-action-comp {
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--wa10);
+      background: var(--wa06);
+      border-radius: var(--rs);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      color: var(--silver);
+      transition: all var(--t);
+    }
+    
+    .btn-action-comp:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+    
+    .btn-action-comp.active {
+      background: rgba(205, 167, 105, 0.15);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    /* SECTION 3: PRODUCT COMPARISON MATRIX */
+    .compare-container {
+      background: var(--bg2);
+      border: 1px solid var(--wa10);
+      border-radius: var(--r);
+      padding: 30px;
+      box-shadow: var(--sh);
+      margin-bottom: 60px;
+      display: none;
+      animation: fadeIn 0.4s ease forwards;
+    }
+    
+    .compare-container.active {
+      display: block;
+    }
+    
+    .compare-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--wa10);
+      padding-bottom: 12px;
+    }
+    
+    .compare-hdr h3 {
+      font-family: var(--fd);
+      font-size: 2.4rem;
+    }
+    
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 24px;
+    }
+    
+    @media (max-width: 768px) {
+      .compare-grid { grid-template-columns: 1fr; }
+      .compare-row-lbl { display: none; }
+    }
+    
+    .compare-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    
+    .compare-col.center-align {
+      align-items: center;
+      text-align: center;
+    }
+    
+    .compare-prod-box {
+      background: var(--bg1);
+      border: 1px solid var(--wa10);
+      border-radius: var(--rs);
+      padding: 18px;
+      width: 100%;
+      text-align: center;
+      position: relative;
+    }
+    
+    .compare-prod-box img {
+      height: 80px;
+      object-fit: contain;
+      margin-bottom: 10px;
+    }
+    
+    .compare-prod-box h4 {
+      font-family: var(--fd);
+      font-size: 1.8rem;
+    }
+    
+    .compare-metric-row {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+      background: var(--bg1);
+      border: 1px solid var(--wa06);
+      padding: 10px 14px;
+      border-radius: var(--rs);
+      font-size: 1.3rem;
+    }
+    
+    .compare-metric-lbl {
+      color: var(--silver);
+    }
+    
+    .compare-metric-val {
+      font-weight: 700;
+      color: var(--white);
+    }
+
+    /* SECTION 6: SMART STACK GENERATOR */
+    .ai-engine-card {
+      background: linear-gradient(135deg, #13221a 0%, #161a15 60%, var(--bg1) 100%);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      border-radius: 16px;
+      padding: 40px;
+      margin-bottom: 60px;
+      box-shadow: var(--sh);
+    }
+    
+    .ai-engine-hdr {
+      text-align: center;
+      max-width: 600px;
+      margin: 0 auto 30px;
+    }
+    
+    .ai-engine-hdr h2 {
+      font-family: var(--fd);
+      font-size: 2.8rem;
+      margin-bottom: 8px;
+    }
+    
+    .ai-engine-hdr p {
+      font-size: 1.4rem;
+      color: var(--silver);
+    }
+    
+    .ai-engine-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 30px;
+      max-width: 600px;
+      margin-inline: auto;
+    }
+    
+    @media (max-width: 600px) {
+      .ai-engine-form { grid-template-columns: 1fr; }
+    }
+    
+    .ai-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    
+    .ai-field label {
+      font-size: 1.1rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: var(--gold);
+    }
+    
+    .ai-select, .ai-input {
+      background: var(--bg1);
+      border: 1px solid var(--wa10);
+      border-radius: var(--rs);
+      padding: 10px 14px;
+      color: var(--white);
+      font-size: 1.35rem;
+    }
+    
+    .ai-select:focus, .ai-input:focus {
+      border-color: var(--green);
+    }
+    
+    .ai-engine-btn {
+      background: var(--green);
+      color: #000;
+      font-weight: 700;
+      font-size: 1.25rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      padding: 12px 30px;
+      border-radius: var(--rs);
+      display: block;
+      margin: 20px auto 0;
+      transition: all var(--t);
+    }
+    
+    .ai-engine-btn:hover {
+      background: var(--green-d);
+      box-shadow: var(--shg);
+      transform: translateY(-1px);
+    }
+    
+    .stack-results-box {
+      display: none;
+      animation: fadeIn 0.4s ease forwards;
+      border-top: 1px solid var(--wa10);
+      padding-top: 30px;
+      margin-top: 30px;
+    }
+    
+    .stack-results-box.active {
+      display: block;
+    }
+    
+    .stack-results-title {
+      font-family: var(--fd);
+      font-size: 2.2rem;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    
+    .stack-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    
+    @media (max-width: 768px) {
+      .stack-cards { grid-template-columns: 1fr; }
+    }
+    
+    .stack-item-card {
+      background: rgba(14, 15, 17, 0.65);
+      border: 1px solid var(--wa10);
+      border-radius: var(--r);
+      padding: 20px;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+    
+    .stack-item-img {
+      width: 60px;
+      height: 60px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .stack-item-img img {
+      max-height: 100%;
+      max-width: 100%;
+      object-fit: contain;
+    }
+    
+    .stack-item-info h4 {
+      font-family: var(--fd);
+      font-size: 1.7rem;
+      margin-bottom: 2px;
+    }
+    
+    .stack-item-info p {
+      font-size: 1.15rem;
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    /* SECTION 7: TRENDING PRODUCTS (Horizontal shelf) */
+    .shelf-container {
+      margin-bottom: 60px;
+    }
+    
+    .shelf-title {
+      font-family: var(--fd);
+      font-size: 2.8rem;
+      margin-bottom: 20px;
+    }
+    
+    .shelf-scroll {
+      display: flex;
+      gap: 20px;
+      overflow-x: auto;
+      padding-bottom: 16px;
+      scroll-snap-type: x mandatory;
+    }
+    
+    .shelf-scroll::-webkit-scrollbar {
+      height: 6px;
+    }
+    .shelf-scroll::-webkit-scrollbar-track {
+      background: var(--wa06);
+      border-radius: 3px;
+    }
+    .shelf-scroll::-webkit-scrollbar-thumb {
+      background: var(--wa20);
+      border-radius: 3px;
+    }
+    .shelf-scroll::-webkit-scrollbar-thumb:hover {
+      background: var(--gold);
+    }
+    
+    .shelf-card-h {
+      flex: 0 0 380px;
+      scroll-snap-align: start;
+      background: var(--bg2);
+      border: 1px solid var(--wa10);
+      border-radius: var(--r);
+      display: flex;
+      padding: 16px;
+      gap: 14px;
+      align-items: center;
+      transition: all var(--t);
+    }
+    
+    .shelf-card-h:hover {
+      transform: translateY(-2px);
+      border-color: var(--green);
+      box-shadow: var(--sh);
+    }
+    
+    .shelf-img-h {
+      width: 80px;
+      height: 80px;
+      background: var(--bg1);
+      border-radius: var(--rs);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      flex-shrink: 0;
+    }
+    
+    .shelf-img-h img {
+      max-height: 100%;
+      max-width: 100%;
+      object-fit: contain;
+    }
+    
+    .shelf-body-h {
+      flex-grow: 1;
+    }
+    
+    .shelf-body-h .label {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 2px;
+      display: block;
+    }
+    
+    .shelf-body-h h3 {
+      font-family: var(--fd);
+      font-size: 1.8rem;
+      color: var(--white);
+      margin-bottom: 4px;
+    }
+    
+    .shelf-body-h p {
+      font-size: 1.15rem;
+      color: var(--silver);
+    }
+
+    /* ============================================================
+       SECTION 5: PRODUCT DETAIL MODAL
+       ============================================================ */
+    .modal-backdrop {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100vh;
+      background: rgba(10, 11, 13, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      z-index: 1000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 300ms ease;
+    }
+    
+    .modal-backdrop.active {
+      opacity: 1;
+      visibility: visible;
+    }
+    
+    .modal-content {
+      background: var(--bg2);
+      border: 1px solid var(--wa10);
+      width: 90%;
+      max-width: 800px;
+      border-radius: var(--r);
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+      transform: scale(0.9);
+      transition: transform 300ms cubic-bezier(0.4, 0, 0.2, 1);
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      max-height: 90vh;
+    }
+    
+    @media (max-width: 768px) {
+      .modal-content {
+        grid-template-columns: 1fr;
+        max-height: 95vh;
+        overflow-y: auto;
+      }
+    }
+    
+    .modal-backdrop.active .modal-content {
+      transform: scale(1);
+    }
+    
+    .btn-close-modal {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      width: 32px;
+      height: 32px;
+      background: rgba(14, 15, 17, 0.7);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      color: var(--white);
+      z-index: 10;
+      transition: all var(--t);
+      border: 1px solid var(--wa10);
+    }
+    
+    .btn-close-modal:hover {
+      background: var(--white);
+      color: #000;
+    }
+    
+    .modal-left {
+      background: var(--bg1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+      position: relative;
+    }
+    
+    .modal-img {
+      max-height: 250px;
+      max-width: 100%;
+      object-fit: contain;
+    }
+    
+    .modal-left-overlay {
+      position: absolute;
+      bottom: 20px;
+      left: 20px;
+    }
+    
+    .modal-right {
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow-y: auto;
+      max-height: 80vh;
+    }
+    
+    @media (max-width: 768px) {
+      .modal-right { max-height: none; overflow-y: visible; }
+    }
+    
+    .modal-title {
+      font-family: var(--fd);
+      font-size: clamp(2.4rem, 4vw, 3rem);
+      line-height: 1.2;
+    }
+    
+    .modal-section-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+    
+    .modal-coach-note {
+      background: var(--green-gl);
+      border-left: 3px solid var(--green);
+      padding: 12px 16px;
+      border-radius: 0 var(--rs) var(--rs) 0;
+      font-size: 1.25rem;
+      line-height: 1.5;
+    }
+    
+    .modal-action-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    /* ============================================================
+       SECTION 8: WISHLIST / SAVE DRAWER
+       ============================================================ */
+    .fav-drawer {
+      position: fixed;
+      top: 0;
+      right: -360px;
+      width: 360px;
+      height: 100vh;
+      background: var(--bg2);
+      border-left: 1px solid var(--wa10);
+      z-index: 500;
+      box-shadow: -10px 0 30px rgba(0,0,0,0.5);
+      transition: right 300ms cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .fav-drawer.active {
+      right: 0;
+    }
+    
+    .fav-hdr {
+      padding: 24px;
+      border-bottom: 1px solid var(--wa10);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .fav-hdr h3 {
+      font-family: var(--fd);
+      font-size: 2.2rem;
+    }
+    
+    .fav-body {
+      flex-grow: 1;
+      padding: 24px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    
+    .fav-item {
+      background: var(--bg1);
+      border: 1px solid var(--wa10);
+      border-radius: var(--rs);
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+      animation: slideIn 0.3s ease;
+    }
+    
+    @keyframes slideIn {
+      from { transform: translateX(30px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    
+    .fav-item-img {
+      width: 50px;
+      height: 50px;
+      background: var(--bg2);
+      padding: 5px;
+      border-radius: var(--rs);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .fav-item-img img {
+      max-height: 100%;
+      max-width: 100%;
+      object-fit: contain;
+    }
+    
+    .fav-item-info {
+      flex-grow: 1;
+    }
+    
+    .fav-item-name {
+      font-size: 1.3rem;
+      font-weight: 500;
+      line-height: 1.2;
+      margin-bottom: 3px;
+    }
+    
+    .fav-item-price {
+      font-size: 1.1rem;
+      color: var(--green);
+      font-weight: 700;
+    }
+    
+    .btn-rem-fav {
+      font-size: 1.6rem;
+      color: var(--silver);
+      padding: 4px;
+      transition: all var(--t);
+    }
+    
+    .btn-rem-fav:hover {
+      color: var(--fat);
+    }
+    
+    .btn-cta {
+      background: var(--green);
+      color: #000;
+      font-weight: 700;
+      font-size: 1.2rem;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      padding: 10px 20px;
+      border-radius: var(--rs);
+      border: none;
+      cursor: pointer;
+      transition: all var(--t);
+    }
+    
+    .btn-cta:hover {
+      background: var(--green-d);
+      box-shadow: var(--shg);
+      transform: translateY(-1px);
+    }
+
+    
+    .fav-empty {
+      color: var(--silver);
+      text-align: center;
+      margin-top: 60px;
+      font-size: 1.3rem;
+    }
+    
+    .fav-ftr {
+      padding: 24px;
+      border-top: 1px solid var(--wa10);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* FOOTER */
+    .df {
+      border-top: 1px solid var(--wa10);
+      padding-block: 22px;
+      text-align: center;
+      margin-top: 40px;
+    }
+    
+    .df p {
+      font-size: 1.3rem;
+      color: var(--silver);
+    }
+    
+    .df a {
+      color: var(--green);
+    }
+    
+    .df a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body id="dash-top">
+
+  <!-- PRELOADER -->
+  <div class="preload" data-preaload>
+    <div class="circle-loader"></div>
+  </div>
+
+  <!-- HEADER -->
+  <header class="dh" role="banner">
+    <div class="wrap">
+      <a href="./index.html" class="dlogo" aria-label="NutriFlow Home">
+        <img src="./assets/images/logo.svg" width="140" height="44" alt="NutriFlow">
+      </a>
+      <nav class="dnav" aria-label="Marketplace navigation">
+        <a href="./index.html">Home</a>
+        <a href="./dashboard.html">Dashboard</a>
+        <a href="./meal-discovery.html">Discover Meals</a>
+        <a href="./planner.html">AI Planner</a>
+        <a href="./marketplace.html" class="act">Marketplace</a>
+        <a href="nutrition-intelligence.html">Intelligence</a>
+      </nav>
+      <div class="dur">
+        <button class="fav-btn-badge" onclick="toggleFavDrawer()" aria-label="Open Wishlist Shelf">
+          &#128151;
+          <span class="fav-count" id="favCount">0</span>
+        </button>
+        <a href="profile.html" class="uav" title="Madhavan Singh" aria-label="User profile">M</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+
+      <!-- ============================================================
+           SECTION 1: PERSONALIZED HERO
+           ============================================================ -->
+      <section class="p-hero" aria-label="Personalized Marketplace Hero">
+        <div>
+          <span class="p-hero-eyebrow">Smart Recommendations</span>
+          <h1 id="heroTitle">Recommended For Madhavan</h1>
+          <p>Explore clean, nutritionist-approved wellness supplements and fitness-oriented foods selected specifically for your active metabolism and body goals.</p>
+          <div class="p-hero-chips">
+            <span class="p-hero-chip"><span class="dot"></span>Goal: Muscle Gain</span>
+            <span class="p-hero-chip"><span class="dot"></span>Diet: High Protein</span>
+            <span class="p-hero-chip"><span class="dot"></span>Status: active BMR calibration</span>
+          </div>
+        </div>
+        
+        <div class="p-teaser-card">
+          <div class="p-teaser-img">
+            <img src="https://images.unsplash.com/photo-1579758629938-03607ccdbaba?auto=format&fit=crop&w=120&h=120&q=80" alt="Whey Isolate">
+          </div>
+          <div class="p-teaser-info">
+            <span class="eyebrow">Top Match &middot; 9.8 Score</span>
+            <h3>NutriFlow Ultra Whey</h3>
+            <p>Perfect for closing your 18g daily protein target post-workout. Pure grass-fed cold-processed isolate.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           SECTION 6: SMART STACK GENERATOR (Mock AI)
+           ============================================================ -->
+      <section class="gap" aria-label="AI Stack Generator">
+        <div class="ai-engine-card">
+          <div class="ai-engine-hdr">
+            <h2>AI Supplement Stack Advisor</h2>
+            <p>Compute an optimal daily supplement and healthy food stack based on your physical inputs and macro thresholds.</p>
+          </div>
+          
+          <div class="ai-engine-form">
+            <div class="ai-field">
+              <label for="aiGoal">Wellness Goal</label>
+              <select id="aiGoal" class="ai-select">
+                <option value="muscle-gain" selected>Muscle Gain &amp; Strength</option>
+                <option value="weight-loss">Weight Loss &amp; Deficit</option>
+                <option value="healthy-living">Healthy Living &amp; Longevity</option>
+                <option value="athletic-performance">Athletic Endurance</option>
+              </select>
+            </div>
+            
+            <div class="ai-field">
+              <label for="aiProt">Current Daily Protein Intake (g)</label>
+              <input type="number" id="aiProt" class="ai-input" placeholder="145" value="145">
+            </div>
+          </div>
+          
+          <button type="button" class="ai-engine-btn" onclick="generateStack()">Generate My Stack</button>
+          
+          <div class="stack-results-box" id="stackResults">
+            <h3 class="stack-results-title">Your Custom AI Supplement Stack</h3>
+            <div class="stack-cards" id="stackCards">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           SECTION 3: PRODUCT COMPARISON MATRIX (Conditional display)
+           ============================================================ -->
+      <section class="compare-container" id="compareSection" aria-label="Product Comparison Matrix">
+        <div class="compare-hdr">
+          <h3>Compare Products</h3>
+          <button onclick="clearComparison()" style="color:var(--fat); font-weight:700; font-size:1.2rem; text-transform:uppercase;">Clear</button>
+        </div>
+        
+        <div class="compare-grid" id="compareGrid">
+          <!-- Rendered dynamically -->
+        </div>
+      </section>
+
+      <!-- ============================================================
+           SECTION 4: GOAL-BASED COLLECTIONS
+           ============================================================ -->
+      <section aria-label="Goal Collections">
+        <h2 class="collections-title">Goal-Based Collections</h2>
+        
+        <div class="collections-grid">
+          
+          <div class="col-card" onclick="filterByCollection('muscle-gain')">
+            <h3>Muscle Gain Essentials</h3>
+            <p>Hypertrophy and strength support stacks.</p>
+            <span class="arrow">&#8594;</span>
+          </div>
+          
+          <div class="col-card" onclick="filterByCollection('weight-loss')">
+            <h3>Weight Loss Toolkit</h3>
+            <p>Fat metabolism and caloric deficit items.</p>
+            <span class="arrow">&#8594;</span>
+          </div>
+          
+          <div class="col-card" onclick="filterByCollection('healthy-living')">
+            <h3>Healthy Living Pack</h3>
+            <p>Longevity, recovery, and daily wellness nutrition.</p>
+            <span class="arrow">&#8594;</span>
+          </div>
+          
+          <div class="col-card" onclick="filterByCollection('athletic-performance')">
+            <h3>Performance Bundles</h3>
+            <p>Glycogen replenishment and training recovery.</p>
+            <span class="arrow">&#8594;</span>
+          </div>
+          
+        </div>
+      </section>
+
+      <!-- ============================================================
+           SECTION 2: AI RECOMMENDED PRODUCTS GRID
+           ============================================================ -->
+      <section class="gap" aria-label="NutriFlow Catalog Grid">
+        <div class="grid-header">
+          <h2>Nutrition Recommendation Hub</h2>
+          <button class="btn-action-qv" style="max-width:180px;" onclick="resetProductFilters()">Show All Products</button>
+        </div>
+        
+        <div class="product-grid" id="productGrid">
+          <!-- Rendered dynamically by JS -->
+        </div>
+      </section>
+
+      <!-- ============================================================
+           SECTION 7: TRENDING PRODUCTS (Horizontal shelf)
+           ============================================================ -->
+      <section class="shelf-container" aria-label="Trending Products Carousel">
+        <h2 class="shelf-title">Trending Wellness Choices</h2>
+        
+        <div class="shelf-scroll">
+          
+          <div class="shelf-card-h">
+            <div class="shelf-img-h">
+              <img src="https://images.unsplash.com/photo-1579758629938-03607ccdbaba?auto=format&fit=crop&w=80&h=80&q=80" alt="Protein fudge">
+            </div>
+            <div class="shelf-body-h">
+              <span class="label">Trending &middot; #1 Protein Snacks</span>
+              <h3>Keto Protein Fudge Bar</h3>
+              <p>₹180 &middot; 20g Protein &middot; Low Glycemic</p>
+            </div>
+          </div>
+
+          <div class="shelf-card-h">
+            <div class="shelf-img-h">
+              <img src="https://images.unsplash.com/photo-1579758629938-03607ccdbaba?auto=format&fit=crop&w=80&h=80&q=80" alt="Electrolytes">
+            </div>
+            <div class="shelf-body-h">
+              <span class="label">Hydration &middot; #1 Recovery drink</span>
+              <h3>Active Electrolyte Mix</h3>
+              <p>₹650 &middot; Keto &middot; Potassium Replenisher</p>
+            </div>
+          </div>
+
+          <div class="shelf-card-h">
+            <div class="shelf-img-h">
+              <img src="https://images.unsplash.com/photo-1579758629938-03607ccdbaba?auto=format&fit=crop&w=80&h=80&q=80" alt="Peanut Butter">
+            </div>
+            <div class="shelf-body-h">
+              <span class="label">Calorie Source &middot; #1 Organic Food</span>
+              <h3>Clean Organic Peanut Butter</h3>
+              <p>₹499 &middot; Unsaturated Fats &middot; High Protein</p>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ============================================================
+       SECTION 5: PRODUCT DETAIL MODAL
+       ============================================================ -->
+  <div class="modal-backdrop" id="productModal" onclick="closeModal(event)">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <button class="btn-close-modal" onclick="closeModalDirect()" aria-label="Close modal">&times;</button>
+      
+      <div class="modal-left">
+        <img class="modal-img" id="modImg" src="" alt="Product Image">
+        <div class="modal-left-overlay">
+          <span class="prod-score" id="modScore" style="position:static; font-size:1.15rem; padding: 4px 12px; border-radius: 20px;">Score: 9.8</span>
+        </div>
+      </div>
+      
+      <div class="modal-right">
+        <h2 class="modal-title" id="modName">Product Name</h2>
+        <p class="prod-price" id="modPrice" style="margin-bottom: 6px;">₹2,499</p>
+        
+        <div class="separator" style="height:1px; background:var(--wa10); margin-block:6px;"></div>
+        
+        <div>
+          <h4 class="modal-section-title">Description &amp; Benefits</h4>
+          <p id="modBen" style="font-size:1.35rem; color:var(--silver); line-height:1.5;">Benefits description...</p>
+        </div>
+        
+        <div>
+          <h4 class="modal-section-title">BELIEVABLE Nutrition Facts</h4>
+          <p id="modNutr" style="font-size:1.35rem; color:var(--white); font-weight:500;">Nutrition counts...</p>
+        </div>
+        
+        <div>
+          <h4 class="modal-section-title">Ingredients</h4>
+          <p id="modIng" style="font-size:1.3rem; color:var(--silver); line-height:1.4;">Ingredients text...</p>
+        </div>
+        
+        <div>
+          <h4 class="modal-section-title">Recommended Daily Use</h4>
+          <p id="modUse" style="font-size:1.3rem; color:var(--white); font-style:italic;">Daily use recommendations...</p>
+        </div>
+        
+        <div class="modal-coach-note" id="modReason">
+          AI recommendation explanation.
+        </div>
+        
+        <div class="modal-action-row">
+          <button type="button" class="btn-cta" style="flex:1.2; background:var(--green); color:#000; font-weight:700; border-radius:var(--rs); padding:10px 14px;" onclick="addToCartModal()">Add to Recommendations</button>
+          <button type="button" class="btn-action-qv" id="modalSaveBtn" style="flex:0.8;">&#128151; Save Later</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       SECTION 8: WISHLIST DRAWER
+       ============================================================ -->
+  <div class="fav-drawer" id="favDrawer">
+    <div class="fav-hdr">
+      <h3>Saved Supplements</h3>
+      <button onclick="toggleFavDrawer()" style="font-size:2.2rem; line-height:1;" aria-label="Close saved drawer">&times;</button>
+    </div>
+    
+    <div class="fav-body" id="favBody">
+      <!-- Dynamic favorites list -->
+    </div>
+    
+    <div class="fav-ftr">
+      <button class="btn-cta" style="width:100%" onclick="if (typeof showToast === 'function') { showToast('Exported your wishlist directly to NutriFlow Dashboard!'); } else { alert('Exported your wishlist directly to NutriFlow Dashboard!'); }">Load All to Dashboard</button>
+      <button class="btn-action-qv" style="width:100%" onclick="clearAllFavorites()">Clear Wishlist</button>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="df" role="contentinfo">
+    <div class="wrap">
+      <p>&copy; 2026 <a href="./index.html">NutriFlow</a> &nbsp;&middot;&nbsp; 
+        All Rights Reserved &nbsp;&middot;&nbsp; 
+        <a href="./index.html">Back to Home</a>
+      </p>
+    </div>
+  </footer>
+
+  <!-- ============================================================
+       MARKETPLACE CORE SCRIPTS
+       ============================================================ -->
+  <script>
+    // SUPPLEMENT CATALOG DATASET (8 Curated Products)
+    const productData = [
+      {
+        id: 1, name: "NutriFlow Ultra Whey Isolate", score: "9.8", goal: "muscle-gain", price: "₹2,499",
+        img: "https://images.unsplash.com/photo-1579758629938-03607ccdbaba?auto=format&fit=crop&w=280&h=280&q=80",
+        reason: "Perfect for closing your 18g daily protein target post-workout. Pure grass-fed isolate.",
+        nutr: "25g Protein | 110 kcal | 1g Carbs | 0.5g Fat per serving (30g)",
+        ing: "Grass-fed Whey Protein Isolate, Cocoa Powder, Organic Stevia Extract, Sunflower Lecithin.",
+        use: "Mix 1 scoop (30g) in 250ml water. Consume within 45 minutes post-exercise.",
+        ben: "Accelerates muscle protein synthesis, speeds up cellular repair, and preserves calorie deficits."
+      },
+      {
+        id: 2, name: "NutriFlow Micronized Creatine", score: "9.6", goal: "muscle-gain", price: "₹999",
+        img: "https://images.unsplash.com/photo-1579758629938-03607ccdbaba?auto=format&fit=crop&w=280&h=280&q=80",
+        reason: "Boosts anaerobic power and ATP resynthesis by 15% during heavy compound lifts.",
+        nutr: "3g Creatine Monohydrate | 0 kcal | 0g Protein | 0g Fats per serving (3g)",
+        ing: "100% Pure HPLC-tested Micronized Creatine Monohydrate.",
+        use: "Mix 1 serving (3g) in water or whey shake daily. No loading phase required.",
+        ben: "Increases intracellular muscle hydration, promotes training volume stamina, and boosts cell size."
+      },
+      {
+        id: 3, name: "Clean Organic Peanut Butter", score: "9.2", goal: "muscle-gain", price: "₹499",
+        img: "https://images.unsplash.com/photo-1579758629938-03607ccdbaba?auto=format&fit=crop&w=280&h=280&q=80",
+        reason: "Calorically dense healthy monounsaturated fats to meet your 3,000 kcal target easily.",
+        nutr: "8g Protein | 190 kcal | 6g Carbs | 16g Fats per serving (32g)",
+        ing: "100% Dry Roasted Organic Peanuts, Pinch of Pink Himalayan Salt.",
+        use: "Spread 2 tablespoons (32g) onto banana slices or blend into morning protein oats.",
+        ben: "Rich source of clean lipids that maintain healthy endocrine levels and cell wall integrity."
+      },
+      {
+        id: 4, name: "Omega-3 Wild fish Oil", score: "9.5", goal: "healthy-living", price: "₹899",
+        img: "https://images.unsplash.com/photo-1579758629938-03607ccdbaba?auto=format&fit=crop&w=280&h=280&q=80",
+        reason: "Anti-inflammatory support to enhance muscle recovery and training joint mobility.",
+        nutr: "1000mg Fish Oil (180mg EPA / 120mg DHA) | 10 kcal | 1g Fats per capsule",
+        ing: "Wild Sea Fish Oil Concentrate, Gelatin capsule shell, Glycerin.",
+        use: "Take 1 softgel daily with a fat-containing meal (like breakfast or dinner).",
+        ben: "Lowers training-induced systemic joint soreness, improves heart elasticity, and supports mental acuity."
+      },
+      {
+        id: 5, name: "High Protein Almond Muesli", score: "9.0", goal: "healthy-living", price: "₹599",
+        img: "https://images.unsplash.com/photo-1579758629938-03607ccdbaba?auto=format&fit=crop&w=280&h=280&q=80",
+        reason: "Whole-grain fiber complex to maintain steady morning insulin levels.",
+        nutr: "15g Protein | 210 kcal | 30g Carbs | 4g Fats per serving (50g)",
+        ing: "Rolled Oats, Soy Protein Flakes, Almond Slices, Honey, Organic Raisins.",
+        use: "Consume 50g with 150ml almond milk or Greek yogurt as a morning breakfast choice.",
+        ben: "Promotes cardiovascular health, satisfies appetite via low GI carbs, and supports digestion."
+      },
+      {
+        id: 6, name: "Keto Protein Fudge Bar", score: "9.1", goal: "weight-loss", price: "₹180",
+        img: "https://images.unsplash.com/photo-1579758629938-03607ccdbaba?auto=format&fit=crop&w=280&h=280&q=80",
+        reason: "Low glycemic impact protein snack to support daily fat deficit targets.",
+        nutr: "20g Protein | 220 kcal | 4g Net Carbs | 12g Fats per bar (60g)",
+        ing: "Milk Protein Isolate, Almond Paste, Cocoa Butter, Stevia, Chicory Root Fiber.",
+        use: "Unwrap and consume as a post-lunch snack to curve afternoon sweet cravings.",
+        ben: "Prevents cortisol fatigue crashes, keeps blood glucose levels locked, and preserves muscle."
+      },
+      {
+        id: 7, name: "Active Electrolyte Hydration", score: "9.4", goal: "athletic-performance", price: "₹650",
+        img: "https://images.unsplash.com/photo-1579758629938-03607ccdbaba?auto=format&fit=crop&w=280&h=280&q=80",
+        reason: "Replenishes sodium-potassium balance lost during heavy cardiovascular training sweeps.",
+        nutr: "500mg Sodium | 150mg Potassium | 15 kcal | 0g Protein per serving (5g)",
+        ing: "Sodium Citrate, Potassium Chloride, Citric Acid, Stevia Extract, Natural Lime Flavor.",
+        use: "Mix 1 scoop (5g) in 500ml cold water. Drink during workouts or long endurance runs.",
+        ben: "Eliminates intracellular cramping, maintains optimal cell signaling, and offsets fatigue."
+      },
+      {
+        id: 8, name: "Vegan Pea Protein Blend", score: "9.3", goal: "healthy-living", price: "₹1,999",
+        img: "https://images.unsplash.com/photo-1579758629938-03607ccdbaba?auto=format&fit=crop&w=280&h=280&q=80",
+        reason: "100% plant-based hypoallergenic amino acid recovery split.",
+        nutr: "22g Protein | 120 kcal | 2g Carbs | 1g Fats per serving (32g)",
+        ing: "Organic Yellow Pea Isolate, Brown Rice Protein, Stevia, Natural Vanilla Extract.",
+        use: "Mix 1 scoop (32g) in 300ml almond or oat milk. Consume daily post-training.",
+        ben: "Gentle on the stomach, provides full amino acid profile, and supports tissue maintenance."
+      }
+    ];
+
+    // PERSISTENT WISHLIST LIST
+    let savedWishlist = JSON.parse(localStorage.getItem('nutriflow_wishlist_products') || '[]');
+
+    // COMPARISON SLOTS
+    let compareSlots = [];
+
+    // ACTIVE FILTER
+    let selectedGoalFilter = 'all';
+
+    document.addEventListener("DOMContentLoaded", () => {
+      // Dismiss Preloader quickly (within 1.5s max)
+      const preloader = document.querySelector("[data-preaload]");
+      if (preloader) {
+        const removePreloader = () => {
+          preloader.classList.add("loaded");
+          document.body.classList.add("loaded");
+        };
+        window.addEventListener("load", removePreloader);
+        setTimeout(removePreloader, 1200);
+      }
+
+      // 1. Dynamic parameters name loading
+      const urlParams = new URLSearchParams(window.location.search);
+      let name = "Madhavan";
+      if (urlParams.has('name') && urlParams.get('name').trim() !== '') {
+        name = urlParams.get('name').trim();
+      }
+      document.getElementById("heroTitle").innerText = `Recommended For ${name}`;
+
+      // Initialize Product Catalog
+      renderGrid();
+    });
+
+    function resetProductFilters() {
+      selectedGoalFilter = 'all';
+      renderGrid();
+    }
+
+    function filterByCollection(goal) {
+      selectedGoalFilter = goal;
+      renderGrid();
+      // Scroll smoothly to catalog grid
+      window.scrollTo({ top: document.getElementById("productGrid").offsetTop - 150, behavior: 'smooth' });
+    }
+
+    // CATALOG GRID RENDERER
+    function renderGrid() {
+      const grid = document.getElementById("productGrid");
+      if (!grid) return;
+      
+      grid.innerHTML = "";
+      
+      const filtered = productData.filter(p => {
+        return selectedGoalFilter === 'all' || p.goal === selectedGoalFilter;
+      });
+
+      filtered.forEach(p => {
+        const isSaved = savedWishlist.includes(p.id);
+        const isComparing = compareSlots.includes(p.id);
+        
+        const card = document.createElement("div");
+        card.className = "prod-card";
+        
+        const goalText = p.goal === 'weight-loss' ? "Weight Loss" : p.goal === 'muscle-gain' ? "Muscle Gain" : p.goal === 'healthy-living' ? "Healthy Living" : "Performance";
+        
+        card.innerHTML = `
+          <div class="prod-img-box">
+            <img src="${p.img}" alt="${p.name}">
+            <span class="prod-score">Score: ${p.score}</span>
+          </div>
+          <h3>${p.name}</h3>
+          <p class="prod-price">${p.price}</p>
+          <div class="prod-meta-row">
+            <span class="prod-pill comp">AI Certified</span>
+            <span class="prod-pill goal">${goalText}</span>
+          </div>
+          <div class="prod-reason">${p.reason}</div>
+          <div class="prod-actions">
+            <button class="btn-action-qv" onclick="openProductDetails(${p.id})">Quick View</button>
+            <button class="btn-action-comp ${isComparing ? 'active' : ''}" onclick="toggleCompare(${p.id}, this)" title="Compare product">&#8646;</button>
+            <button class="btn-action-comp ${isSaved ? 'active' : ''}" onclick="toggleWishlist(${p.id}, event)" title="Add to wishlist">&#128155;</button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // SECTION 5: MODAL DETAILS
+    let activeModalProductId = null;
+
+    function openProductDetails(id) {
+      const prod = productData.find(p => p.id === id);
+      if (!prod) return;
+      
+      activeModalProductId = id;
+      
+      document.getElementById("modImg").src = prod.img;
+      document.getElementById("modName").innerText = prod.name;
+      document.getElementById("modPrice").innerText = prod.price;
+      document.getElementById("modScore").innerText = `AI Score: ${prod.score}`;
+      
+      document.getElementById("modBen").innerText = prod.ben;
+      document.getElementById("modNutr").innerHTML = `&#9878; <strong>Nutrition:</strong> ${prod.nutr}`;
+      document.getElementById("modIng").innerText = prod.ing;
+      document.getElementById("modUse").innerText = prod.use;
+      document.getElementById("modReason").innerHTML = `<strong>AI Coach recommendation reasoning:</strong> ${prod.reason}`;
+      
+      // Save button state in Modal
+      const modalSaveBtn = document.getElementById("modalSaveBtn");
+      const isSaved = savedWishlist.includes(id);
+      if (isSaved) {
+        modalSaveBtn.style.color = "var(--green)";
+        modalSaveBtn.innerHTML = "&#128155; Saved";
+      } else {
+        modalSaveBtn.style.color = "var(--silver)";
+        modalSaveBtn.innerHTML = "&#128151; Save Later";
+      }
+      
+      modalSaveBtn.onclick = () => {
+        toggleWishlist(id);
+        openProductDetails(id);
+      };
+
+      document.getElementById("productModal").classList.add("active");
+    }
+
+    function closeModalDirect() {
+      document.getElementById("productModal").classList.remove("active");
+      activeModalProductId = null;
+    }
+
+    function closeModal(e) {
+      if (e.target.id === "productModal") {
+        closeModalDirect();
+      }
+    }
+
+    function addToCartModal() {
+      if (!activeModalProductId) return;
+      const prod = productData.find(p => p.id === activeModalProductId);
+      if (typeof showToast === 'function') {
+        showToast(`"${prod.name}" added to Dashboard recommendations.`);
+      } else {
+        alert(`Success! "${prod.name}" has been added to your personalized recommendations list on the NutriFlow Dashboard.`);
+      }
+      closeModalDirect();
+    }
+
+    // SECTION 3: COMPARISON MECHANICS
+    function toggleCompare(id, btn) {
+      const idx = compareSlots.indexOf(id);
+      if (idx === -1) {
+        if (compareSlots.length >= 2) {
+          // Replace second slot
+          compareSlots[1] = id;
+        } else {
+          compareSlots.push(id);
+        }
+      } else {
+        compareSlots.splice(idx, 1);
+      }
+      
+      renderGrid();
+      renderCompareMatrix();
+    }
+
+    function clearComparison() {
+      compareSlots = [];
+      renderGrid();
+      renderCompareMatrix();
+    }
+
+    function renderCompareMatrix() {
+      const section = document.getElementById("compareSection");
+      const grid = document.getElementById("compareGrid");
+      if (!section || !grid) return;
+      
+      if (compareSlots.length === 0) {
+        section.classList.remove("active");
+        return;
+      }
+      
+      section.classList.add("active");
+      grid.innerHTML = "";
+      
+      // Render Label column
+      const labelCol = document.createElement("div");
+      labelCol.className = "compare-col compare-row-lbl";
+      labelCol.innerHTML = `
+        <div style="height:156px;"></div> <!-- Image spacer -->
+        <div class="compare-metric-row"><span class="compare-metric-lbl">Product Price</span></div>
+        <div class="compare-metric-row"><span class="compare-metric-lbl">AI Quality Score</span></div>
+        <div class="compare-metric-row"><span class="compare-metric-lbl">Nutrition Breakdown</span></div>
+        <div class="compare-metric-row"><span class="compare-metric-lbl">Ingredients Core</span></div>
+      `;
+      grid.appendChild(labelCol);
+      
+      // Render Product Slots (max 2)
+      compareSlots.forEach(id => {
+        const p = productData.find(item => item.id === id);
+        if (!p) return;
+        
+        const col = document.createElement("div");
+        col.className = "compare-col center-align";
+        
+        col.innerHTML = `
+          <div class="compare-prod-box">
+            <img src="${p.img}" alt="${p.name}">
+            <h4>${p.name}</h4>
+          </div>
+          <div class="compare-metric-row">
+            <span class="compare-metric-lbl mobile-only">Price: </span>
+            <span class="compare-metric-val">${p.price}</span>
+          </div>
+          <div class="compare-metric-row">
+            <span class="compare-metric-lbl mobile-only">AI Score: </span>
+            <span class="compare-metric-val">${p.score}</span>
+          </div>
+          <div class="compare-metric-row">
+            <span class="compare-metric-lbl mobile-only">Nutrition: </span>
+            <span class="compare-metric-val" style="font-size:1.15rem; word-break:break-word;">${p.nutr}</span>
+          </div>
+          <div class="compare-metric-row">
+            <span class="compare-metric-lbl mobile-only">Ingredients: </span>
+            <span class="compare-metric-val" style="font-size:1.15rem; word-break:break-all;">${p.ing.split(',').slice(0, 2).join(',')}...</span>
+          </div>
+        `;
+        grid.appendChild(col);
+      });
+      
+      // If only one product added, render empty slot
+      if (compareSlots.length === 1) {
+        const emptyCol = document.createElement("div");
+        emptyCol.className = "compare-col center-align";
+        emptyCol.innerHTML = `
+          <div class="compare-prod-box" style="border-style: dashed; background: transparent; height: 100%; display: flex; align-items: center; justify-content: center; min-height: 280px;">
+            <p style="color:var(--silver);">Select another product to compare metrics</p>
+          </div>
+        `;
+        grid.appendChild(emptyCol);
+      }
+    }
+
+    // SECTION 6: SMART NUTRITION AI GENERATOR
+    const stackTemplates = {
+      'muscle-gain': [
+        { name: "NutriFlow Ultra Whey Isolate", price: "₹2,499", img: "https://images.unsplash.com/photo-1579758629938-03607ccdbaba?auto=format&fit=crop&w=120&h=120&q=80" },
+        { name: "NutriFlow Micronized Creatine", price: "₹999", img: "https://images.unsplash.com/photo-1579758629938-03607ccdbaba?auto=format&fit=crop&w=120&h=120&q=80" },
+        { name: "Clean Organic Peanut Butter", price: "₹499", img: "https://images.unsplash.com/photo-1579758629938-03607ccdbaba?auto=format&fit=crop&w=120&h=120&q=80" }
+      ],
+      'weight-loss': [
+        { name: "Keto Protein Fudge Bar", price: "₹180", img: "https://images.unsplash.com/photo-1579758629938-03607ccdbaba?auto=format&fit=crop&w=120&h=120&q=80" },
+        { name: "Omega-3 Wild Fish Oil", price: "₹899", img: "https://images.unsplash.com/photo-1579758629938-03607ccdbaba?auto=format&fit=crop&w=120&h=120&q=80" },
+        { name: "Vegan Pea Protein Blend", price: "₹1,999", img: "https://images.unsplash.com/photo-1579758629938-03607ccdbaba?auto=format&fit=crop&w=120&h=120&q=80" }
+      ],
+      'healthy-living': [
+        { name: "High Protein Almond Muesli", price: "₹599", img: "https://images.unsplash.com/photo-1579758629938-03607ccdbaba?auto=format&fit=crop&w=120&h=120&q=80" },
+        { name: "Omega-3 Wild Fish Oil", price: "₹899", img: "https://images.unsplash.com/photo-1579758629938-03607ccdbaba?auto=format&fit=crop&w=120&h=120&q=80" },
+        { name: "Vegan Pea Protein Blend", price: "₹1,999", img: "https://images.unsplash.com/photo-1579758629938-03607ccdbaba?auto=format&fit=crop&w=120&h=120&q=80" }
+      ],
+      'athletic-performance': [
+        { name: "NutriFlow Ultra Whey Isolate", price: "₹2,499", img: "https://images.unsplash.com/photo-1579758629938-03607ccdbaba?auto=format&fit=crop&w=120&h=120&q=80" },
+        { name: "NutriFlow Micronized Creatine", price: "₹999", img: "https://images.unsplash.com/photo-1579758629938-03607ccdbaba?auto=format&fit=crop&w=120&h=120&q=80" },
+        { name: "Active Electrolyte Hydration", price: "₹650", img: "https://images.unsplash.com/photo-1579758629938-03607ccdbaba?auto=format&fit=crop&w=120&h=120&q=80" }
+      ]
+    };
+
+    function generateStack() {
+      const goal = document.getElementById("aiGoal").value;
+      const protVal = parseInt(document.getElementById("aiProt").value) || 145;
+      
+      const resultsBox = document.getElementById("stackResults");
+      const cardsContainer = document.getElementById("stackCards");
+      if (!resultsBox || !cardsContainer) return;
+      
+      const stack = stackTemplates[goal] || stackTemplates['muscle-gain'];
+      
+      cardsContainer.innerHTML = "";
+      stack.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "stack-item-card";
+        card.innerHTML = `
+          <div class="stack-item-img">
+            <img src="${item.img}" alt="${item.name}">
+          </div>
+          <div class="stack-item-info">
+            <h4>${item.name}</h4>
+            <p>${item.price} &middot; Certified</p>
+          </div>
+        `;
+        cardsContainer.appendChild(card);
+      });
+      
+      resultsBox.classList.add("active");
+      
+      // Auto scroll to results
+      window.scrollTo({ top: resultsBox.offsetTop - 120, behavior: 'smooth' });
+    }
+
+    // SECTION 8: WISHLIST DRAWER
+    function toggleFavDrawer() {
+      document.getElementById("favDrawer").classList.toggle("active");
+    }
+
+    function toggleWishlist(id, event) {
+      if (event) event.stopPropagation();
+      
+      const idx = savedWishlist.indexOf(id);
+      if (idx === -1) {
+        savedWishlist.push(id);
+        if (typeof showToast === 'function') showToast("Product saved to your wellness wishlist!");
+      } else {
+        savedWishlist.splice(idx, 1);
+        if (typeof showToast === 'function') showToast("Product removed from wishlist.");
+      }
+      
+      localStorage.setItem('nutriflow_wishlist_products', JSON.stringify(savedWishlist));
+      
+      // Update badge
+      document.getElementById("favCount").innerText = savedWishlist.length;
+      
+      renderGrid();
+      renderWishlistList();
+    }
+
+    function clearAllFavorites() {
+      savedWishlist = [];
+      localStorage.setItem('nutriflow_wishlist_products', JSON.stringify(savedWishlist));
+      document.getElementById("favCount").innerText = 0;
+      renderGrid();
+      renderWishlistList();
+      if (typeof showToast === 'function') showToast("Cleared wishlist shelf.");
+    }
+
+    function renderWishlistList() {
+      const favBody = document.getElementById("favBody");
+      if (!favBody) return;
+      
+      favBody.innerHTML = "";
+      
+      if (savedWishlist.length === 0) {
+        favBody.innerHTML = `
+          <div class="empty-state" style="padding-top:40px;">
+            <svg class="empty-state-svg" viewBox="0 0 24 24" style="width:60px; height:60px; color:rgba(255,255,255,0.08);">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+            <h4 style="font-size:1.8rem; margin-bottom:6px;">Wishlist is empty</h4>
+            <p style="font-size:1.15rem; color:var(--silver); max-width:180px; margin-inline:auto;">Select the heart icon on catalog items to save supplement recommendations.</p>
+          </div>
+        `;
+        return;
+      }
+      
+      savedWishlist.forEach(id => {
+        const p = productData.find(item => item.id === id);
+        if (!p) return;
+        
+        const item = document.createElement("div");
+        item.className = "fav-item";
+        item.innerHTML = `
+          <div class="fav-item-img">
+            <img src="${p.img}" alt="${p.name}">
+          </div>
+          <div class="fav-item-info">
+            <h4 class="fav-item-name">${p.name}</h4>
+            <p class="fav-item-price">${p.price}</p>
+          </div>
+          <button class="btn-rem-fav" onclick="toggleWishlist(${p.id})" aria-label="Remove wishlist item">&times;</button>
+        `;
+        favBody.appendChild(item);
+      });
+    }
+  </script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="./assets/js/global.js"></script>
+  <script type="module" src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.esm.js"></script>
+  <script nomodule src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.js"></script>
+
+</body>
+</html>

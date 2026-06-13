@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Personalized Onboarding — NutriFlow</title>
+  <meta name="description" content="Begin your personalized wellness onboarding to formulate your ideal nutrition, activity, and supplement parameters.">
+  <link rel="shortcut icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Forum&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --gold:      hsl(38, 61%, 73%);
+      --bg1:       hsl(210, 4%, 9%);
+      --bg2:       hsl(210, 4%, 11%);
+      --white:     hsla(0, 0%, 100%, 1);
+      --green:     #10B981;
+      --green-gl:  rgba(16, 185, 129, 0.15);
+      --wa06:      rgba(255, 255, 255, 0.06);
+      --wa10:      rgba(255, 255, 255, 0.1);
+      --wa20:      rgba(255, 255, 255, 0.2);
+      --fd:        'Forum', cursive;
+      --fb:        'DM Sans', sans-serif;
+      --r:         12px;
+      --t:         300ms ease;
+    }
+
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 10px;
+    }
+
+    body {
+      background: var(--bg1);
+      color: var(--white);
+      font-family: var(--fb);
+      font-size: 1.4rem;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      overflow-x: hidden;
+      padding: 24px;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 800px;
+      margin-inline: auto;
+    }
+
+    /* HEADER */
+    .brand-hdr {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .brand-hdr img {
+      height: 48px;
+      margin-bottom: 12px;
+    }
+
+    /* PROGRESS TRACKER */
+    .steps-tracker {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+
+    .step-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--wa10);
+      transition: all var(--t);
+      position: relative;
+    }
+
+    .step-dot.active {
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green);
+    }
+
+    .step-dot.complete {
+      background: var(--gold);
+    }
+
+    /* PANEL CONTAINER */
+    .wizard-card {
+      background: var(--bg2);
+      border: 1px solid var(--wa10);
+      border-radius: var(--r);
+      padding: 40px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.5);
+      position: relative;
+    }
+
+    .wiz-panel {
+      display: none;
+    }
+
+    .wiz-panel.active {
+      display: block;
+    }
+
+    .wiz-panel h2 {
+      font-family: var(--fd);
+      font-size: 3.2rem;
+      font-weight: 400;
+      text-align: center;
+      margin-bottom: 12px;
+      letter-spacing: 1px;
+    }
+
+    .wiz-panel p.sub {
+      color: rgba(255,255,255,0.78);
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    /* OPTIONS GRID */
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-bottom: 30px;
+    }
+
+    @media (max-width: 600px) {
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .opt-card {
+      background: rgba(255,255,255,0.02);
+      border: 1px solid var(--wa10);
+      border-radius: 8px;
+      padding: 24px;
+      cursor: pointer;
+      transition: all var(--t);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .opt-card:hover {
+      background: rgba(255,255,255,0.04);
+      border-color: var(--gold);
+      transform: translateY(-2px);
+    }
+
+    .opt-card.selected {
+      border-color: var(--green);
+      background: var(--green-gl);
+      box-shadow: 0 0 15px rgba(16, 185, 129, 0.15);
+    }
+
+    .opt-icon {
+      font-size: 2.8rem;
+    }
+
+    .opt-title {
+      font-size: 1.8rem;
+      font-weight: 500;
+      color: #fff;
+    }
+
+    .opt-desc {
+      font-size: 1.25rem;
+      color: rgba(255,255,255,0.78);
+      line-height: 1.5;
+    }
+
+    .opt-check {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid var(--wa10);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      color: transparent;
+      transition: all var(--t);
+    }
+
+    .opt-card.selected .opt-check {
+      background: var(--green);
+      border-color: var(--green);
+      color: #000;
+      font-weight: bold;
+    }
+
+    /* FOOTER CONTROLS */
+    .wiz-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--wa10);
+      padding-top: 24px;
+      margin-top: 24px;
+    }
+
+    .btn {
+      padding: 12px 28px;
+      border-radius: 6px;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      transition: all var(--t);
+    }
+
+    .btn-prev {
+      background: transparent;
+      border: 1px solid var(--wa20);
+      color: var(--white);
+    }
+
+    .btn-prev:hover {
+      border-color: var(--white);
+      background: var(--wa06);
+    }
+
+    .btn-next {
+      background: var(--green);
+      color: #000;
+      box-shadow: 0 4px 15px rgba(16,185,129,0.25);
+    }
+
+    .btn-next:hover {
+      background: #059669;
+      box-shadow: 0 4px 20px rgba(16,185,129,0.4);
+    }
+
+    .btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    /* NAME INPUT SPECIAL LAYOUT */
+    .name-input-group {
+      max-width: 400px;
+      margin: 20px auto;
+      text-align: left;
+    }
+
+    .name-label {
+      font-size: 1.2rem;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: var(--gold);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .name-input {
+      width: 100%;
+      background: rgba(255,255,255,0.02);
+      border: 1px solid var(--wa10);
+      border-radius: 6px;
+      padding: 14px 20px;
+      font-size: 1.6rem;
+      color: #fff;
+      font-family: inherit;
+      outline: none;
+      transition: all var(--t);
+    }
+
+    .name-input:focus {
+      border-color: var(--green);
+      background: rgba(16,185,129,0.02);
+      box-shadow: 0 0 10px rgba(16,185,129,0.1);
+    }
+
+    /* AI CALIBRATOR SCREEN */
+    .calib-screen {
+      display: none;
+      text-align: center;
+      padding: 40px;
+    }
+
+    .calib-screen.active {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .calib-ring {
+      width: 120px;
+      height: 120px;
+      border: 4px solid var(--wa10);
+      border-top-color: var(--green);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-bottom: 30px;
+      position: relative;
+    }
+
+    .calib-ring::before {
+      content: '🤖';
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.5rem;
+      animation: pulse 1.5s infinite ease-in-out;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(0.9); opacity: 0.6; }
+      50% { transform: scale(1.1); opacity: 1; }
+    }
+
+    .calib-screen h3 {
+      font-family: var(--fd);
+      font-size: 2.8rem;
+      margin-bottom: 12px;
+    }
+
+    .calib-screen p.status {
+      font-size: 1.4rem;
+      color: var(--gold);
+      margin-bottom: 30px;
+      min-height: 24px;
+    }
+
+    .calib-progress-bar {
+      width: 100%;
+      max-width: 400px;
+      height: 6px;
+      background: var(--wa10);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .calib-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--green), var(--gold));
+      border-radius: 99px;
+      transition: width 100ms linear;
+    }
+
+    .calib-pct {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: rgba(255,255,255,0.78);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="wrap">
+
+    <div class="brand-hdr">
+      <img src="./assets/images/logo.svg" alt="NutriFlow">
+    </div>
+
+    <!-- STEPS DOTS -->
+    <div class="steps-tracker" id="tracker">
+      <div class="step-dot active" data-step="0"></div>
+      <div class="step-dot" data-step="1"></div>
+      <div class="step-dot" data-step="2"></div>
+      <div class="step-dot" data-step="3"></div>
+    </div>
+
+    <!-- WIZARD CARD -->
+    <div class="wizard-card" id="wizardCard">
+
+      <!-- STEP 0: NAME & INTRO -->
+      <div class="wiz-panel active" id="panel0">
+        <h2>Welcome to NutriFlow</h2>
+        <p class="sub">Let's craft your premium personalized wellness workspace.</p>
+        
+        <div class="name-input-group">
+          <label class="name-label" for="userName">Enter Your Name</label>
+          <input type="text" class="name-input" id="userName" placeholder="e.g. Madhavan Singh" autocomplete="off">
+        </div>
+
+        <div class="wiz-footer">
+          <div style="flex-grow:1"></div>
+          <button class="btn btn-next" id="btnNext0" onclick="nextStep(1)">Get Started &rarr;</button>
+        </div>
+      </div>
+
+      <!-- STEP 1: CHOOSE GOAL -->
+      <div class="wiz-panel" id="panel1">
+        <h2>Select Health Goal</h2>
+        <p class="sub">Recommendations adapt directly to your primary target.</p>
+        
+        <div class="options-grid">
+          <div class="opt-card" data-val="weight-loss" onclick="selectOption(1, this)">
+            <span class="opt-icon">🥗</span>
+            <span class="opt-title">Weight Loss</span>
+            <span class="opt-desc">Calorie deficit targeting fat loss while retaining lean muscle.</span>
+            <span class="opt-check">✓</span>
+          </div>
+          <div class="opt-card" data-val="muscle-gain" onclick="selectOption(1, this)">
+            <span class="opt-icon">💪</span>
+            <span class="opt-title">Muscle Gain</span>
+            <span class="opt-desc">Lean bulking macros to maximize protein synthesis and hypertrophy.</span>
+            <span class="opt-check">✓</span>
+          </div>
+          <div class="opt-card" data-val="healthy-living" onclick="selectOption(1, this)">
+            <span class="opt-icon">🧘</span>
+            <span class="opt-title">Healthy Living</span>
+            <span class="opt-desc">Balanced nutrients to improve energy, sleep quality, and longevity.</span>
+            <span class="opt-check">✓</span>
+          </div>
+          <div class="opt-card" data-val="athletic-performance" onclick="selectOption(1, this)">
+            <span class="opt-icon">🏃</span>
+            <span class="opt-title">Athletic Performance</span>
+            <span class="opt-desc">Glycogen loading and muscle recovery ratios for endurance and strength.</span>
+            <span class="opt-check">✓</span>
+          </div>
+        </div>
+
+        <div class="wiz-footer">
+          <button class="btn btn-prev" onclick="prevStep(0)">&larr; Back</button>
+          <button class="btn btn-next" id="btnNext1" onclick="nextStep(2)" disabled>Next Step</button>
+        </div>
+      </div>
+
+      <!-- STEP 2: CHOOSE LIFESTYLE -->
+      <div class="wiz-panel" id="panel2">
+        <h2>Choose Lifestyle</h2>
+        <p class="sub">Helps calculate physical activity coefficients and schedules.</p>
+        
+        <div class="options-grid">
+          <div class="opt-card" data-val="student" onclick="selectOption(2, this)">
+            <span class="opt-icon">🎓</span>
+            <span class="opt-title">Student</span>
+            <span class="opt-desc">Moderate activity, high mental strain, budgeting constraints.</span>
+            <span class="opt-check">✓</span>
+          </div>
+          <div class="opt-card" data-val="working-professional" onclick="selectOption(2, this)">
+            <span class="opt-icon">💼</span>
+            <span class="opt-title">Working Professional</span>
+            <span class="opt-desc">Sedentary work desk, quick meal options, office energy splits.</span>
+            <span class="opt-check">✓</span>
+          </div>
+          <div class="opt-card" data-val="athlete" onclick="selectOption(2, this)">
+            <span class="opt-icon">🏋️</span>
+            <span class="opt-title">Athlete</span>
+            <span class="opt-desc">Highly active daily routines, specific loading and performance times.</span>
+            <span class="opt-check">✓</span>
+          </div>
+          <div class="opt-card" data-val="busy-schedule" onclick="selectOption(2, this)">
+            <span class="opt-icon">⏱️</span>
+            <span class="opt-title">Busy Schedule</span>
+            <span class="opt-desc">Irregular meal schedules, meal prep requirements, fast nutrient hacks.</span>
+            <span class="opt-check">✓</span>
+          </div>
+        </div>
+
+        <div class="wiz-footer">
+          <button class="btn btn-prev" onclick="prevStep(1)">&larr; Back</button>
+          <button class="btn btn-next" id="btnNext2" onclick="nextStep(3)" disabled>Next Step</button>
+        </div>
+      </div>
+
+      <!-- STEP 3: CHOOSE FOCUS -->
+      <div class="wiz-panel" id="panel3">
+        <h2>Select Core Focus</h2>
+        <p class="sub">Tailors the AI coach alerts and primary dashboard tags.</p>
+        
+        <div class="options-grid">
+          <div class="opt-card" data-val="nutrition" onclick="selectOption(3, this)">
+            <span class="opt-icon">🥬</span>
+            <span class="opt-title">Clean Nutrition</span>
+            <span class="opt-desc">Prioritize meal accuracy, food quality score, and macronutrient balance.</span>
+            <span class="opt-check">✓</span>
+          </div>
+          <div class="opt-card" data-val="fitness" onclick="selectOption(3, this)">
+            <span class="opt-icon">💪</span>
+            <span class="opt-title">Physical Fitness</span>
+            <span class="opt-desc">Prioritize calorie burns, workouts tracking, and structural splits.</span>
+            <span class="opt-check">✓</span>
+          </div>
+          <div class="opt-card" data-val="performance" onclick="selectOption(3, this)">
+            <span class="opt-icon">⚡</span>
+            <span class="opt-title">Metabolic Performance</span>
+            <span class="opt-desc">Prioritize active glycogen storage, power output, and hydration level.</span>
+            <span class="opt-check">✓</span>
+          </div>
+          <div class="opt-card" data-val="energy" onclick="selectOption(3, this)">
+            <span class="opt-icon">🔋</span>
+            <span class="opt-title">Daily Energy Levels</span>
+            <span class="opt-desc">Prioritize sleep optimization, stress balance, and constant vitality.</span>
+            <span class="opt-check">✓</span>
+          </div>
+        </div>
+
+        <div class="wiz-footer">
+          <button class="btn btn-prev" onclick="prevStep(2)">&larr; Back</button>
+          <button class="btn btn-next" id="btnNext3" onclick="startCalibration()" disabled>Complete Onboarding</button>
+        </div>
+      </div>
+
+      <!-- AI CALIBRATION LOADING SCREEN -->
+      <div class="calib-screen" id="calibScreen">
+        <div class="calib-ring"></div>
+        <h3 id="calibTitle">Formulating Profile...</h3>
+        <p class="status" id="calibStatus">Calibrating BMR coefficients...</p>
+        
+        <div class="calib-progress-bar">
+          <div class="calib-fill" id="calibProgress"></div>
+        </div>
+        <span class="calib-pct" id="calibPct">0%</span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- GSAP SCRIPTS -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  
+  <script>
+    let onboardingData = {
+      name: "",
+      goal: "",
+      lifestyle: "",
+      focus: ""
+    };
+
+    // Stagger cards in on load
+    document.addEventListener("DOMContentLoaded", () => {
+      gsap.from(".wizard-card", {
+        opacity: 0,
+        y: 30,
+        duration: 0.8,
+        ease: "power2.out"
+      });
+      gsap.from(".brand-hdr", {
+        opacity: 0,
+        scale: 0.9,
+        duration: 0.6,
+        delay: 0.2,
+        ease: "power2.out"
+      });
+
+      // Auto fill name if passed in query parameters
+      const params = new URLSearchParams(window.location.search);
+      const urlName = params.get("name");
+      if (urlName) {
+        document.getElementById("userName").value = urlName;
+        onboardingData.name = urlName;
+        setTimeout(() => nextStep(1), 800);
+      }
+    });
+
+    function nextStep(step) {
+      // If proceeding from name step
+      if (step === 1) {
+        const nameVal = document.getElementById("userName").value.trim();
+        onboardingData.name = nameVal || "Guest";
+      }
+
+      // Hide all panels
+      const panels = document.querySelectorAll(".wiz-panel");
+      const dots = document.querySelectorAll(".step-dot");
+      
+      const currentPanel = document.querySelector(".wiz-panel.active");
+      const nextPanel = document.getElementById(`panel${step}`);
+
+      // GSAP morph slide transition
+      gsap.to(currentPanel, {
+        opacity: 0,
+        x: -20,
+        duration: 0.25,
+        onComplete: () => {
+          currentPanel.classList.remove("active");
+          nextPanel.classList.add("active");
+          
+          gsap.fromTo(nextPanel, 
+            { opacity: 0, x: 20 },
+            { opacity: 1, x: 0, duration: 0.3, ease: "power2.out" }
+          );
+
+          // Animate cards staggered
+          const cards = nextPanel.querySelectorAll(".opt-card");
+          if (cards.length > 0) {
+            gsap.fromTo(cards, 
+              { opacity: 0, y: 15 },
+              { opacity: 1, y: 0, duration: 0.4, stagger: 0.08, ease: "power2.out" }
+            );
+          }
+        }
+      });
+
+      // Update dots indicator
+      dots.forEach((dot, idx) => {
+        if (idx === step) {
+          dot.classList.add("active");
+        } else if (idx < step) {
+          dot.classList.remove("active");
+          dot.classList.add("complete");
+        } else {
+          dot.classList.remove("active", "complete");
+        }
+      });
+    }
+
+    function prevStep(step) {
+      const panels = document.querySelectorAll(".wiz-panel");
+      const dots = document.querySelectorAll(".step-dot");
+      
+      const currentPanel = document.querySelector(".wiz-panel.active");
+      const prevPanel = document.getElementById(`panel${step}`);
+
+      // GSAP slide transition back
+      gsap.to(currentPanel, {
+        opacity: 0,
+        x: 20,
+        duration: 0.25,
+        onComplete: () => {
+          currentPanel.classList.remove("active");
+          prevPanel.classList.add("active");
+          
+          gsap.fromTo(prevPanel, 
+            { opacity: 0, x: -20 },
+            { opacity: 1, x: 0, duration: 0.3, ease: "power2.out" }
+          );
+        }
+      });
+
+      // Update dots
+      dots.forEach((dot, idx) => {
+        if (idx === step) {
+          dot.classList.add("active");
+          dot.classList.remove("complete");
+        } else if (idx < step) {
+          dot.classList.remove("active");
+          dot.classList.add("complete");
+        } else {
+          dot.classList.remove("active", "complete");
+        }
+      });
+    }
+
+    function selectOption(stepNum, element) {
+      const parent = element.parentElement;
+      parent.querySelectorAll(".opt-card").forEach(c => c.classList.remove("selected"));
+      element.classList.add("selected");
+
+      const val = element.getAttribute("data-val");
+      if (stepNum === 1) {
+        onboardingData.goal = val;
+        document.getElementById("btnNext1").disabled = false;
+        // Auto advance after 500ms
+        setTimeout(() => nextStep(2), 500);
+      } else if (stepNum === 2) {
+        onboardingData.lifestyle = val;
+        document.getElementById("btnNext2").disabled = false;
+        setTimeout(() => nextStep(3), 500);
+      } else if (stepNum === 3) {
+        onboardingData.focus = val;
+        document.getElementById("btnNext3").disabled = false;
+      }
+    }
+
+    function startCalibration() {
+      // Hide dots and panel card wrapper
+      document.getElementById("tracker").style.display = "none";
+      const currentPanel = document.querySelector(".wiz-panel.active");
+      
+      gsap.to(currentPanel, {
+        opacity: 0,
+        duration: 0.25,
+        onComplete: () => {
+          currentPanel.classList.remove("active");
+          const screen = document.getElementById("calibScreen");
+          screen.classList.add("active");
+          
+          gsap.fromTo(screen, 
+            { opacity: 0 },
+            { opacity: 1, duration: 0.3 }
+          );
+
+          runCalibrationProgress();
+        }
+      });
+    }
+
+    function runCalibrationProgress() {
+      const progress = document.getElementById("calibProgress");
+      const statusText = document.getElementById("calibStatus");
+      const pctText = document.getElementById("calibPct");
+      
+      const statuses = [
+        { pct: 0, text: "Calibrating biological BMR coefficients..." },
+        { pct: 30, text: "Calculating ideal macronutrient distribution ratios..." },
+        { pct: 60, text: "Selecting matching food databases and recipes..." },
+        { pct: 85, text: "Configuring personalized AI coach alerts..." },
+        { pct: 100, text: "Setup Complete! Opening your wellness workspace..." }
+      ];
+
+      let currentPct = 0;
+      let statusIndex = 0;
+
+      // Persist user properties in local memory
+      localStorage.setItem("nutriflow_user", JSON.stringify(onboardingData));
+
+      // Quick visual notification
+      const logs = JSON.parse(localStorage.getItem("nutriflow_notifications") || "[]");
+      logs.unshift({
+        id: Date.now(),
+        icon: "🤖",
+        title: "Profile Configured!",
+        desc: `Welcome, ${onboardingData.name}. Your workspace focus has been set to ${onboardingData.focus.toUpperCase()}.`,
+        time: "Just Now",
+        unread: true
+      });
+      localStorage.setItem("nutriflow_notifications", JSON.stringify(logs));
+
+      const interval = setInterval(() => {
+        currentPct += 1;
+        progress.style.width = currentPct + "%";
+        pctText.innerText = currentPct + "%";
+
+        // Update status text
+        if (statusIndex < statuses.length && currentPct >= statuses[statusIndex].pct) {
+          statusText.innerText = statuses[statusIndex].text;
+          statusIndex++;
+        }
+
+        if (currentPct >= 100) {
+          clearInterval(interval);
+          setTimeout(() => {
+            // GSAP fade out
+            gsap.to("body", {
+              opacity: 0,
+              duration: 0.3,
+              onComplete: () => {
+                window.location.href = `dashboard.html?name=${encodeURIComponent(onboardingData.name)}&goal=${onboardingData.goal}&lifestyle=${onboardingData.lifestyle}&focus=${onboardingData.focus}`;
+              }
+            });
+          }, 600);
+        }
+      }, 35);
+    }
+  </script>
+
+</body>
+</html>
